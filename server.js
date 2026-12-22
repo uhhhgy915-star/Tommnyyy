@@ -4,13 +4,14 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');   // บนเครื่องเรา = ./data, บน Render = disk (/var/data)
 const ADMIN_KEY = process.env.ADMIN_KEY || '';          // ว่าง = ปิดคำสั่งแอดมินทั้งหมด
-const PAGE = ['index.html', 'index (1).html', 'pixelgame.html', 'public/index.html']
+const PAGE = ['index.html', 'index_1.html', 'index (1).html', 'pixelgame.html', 'public/index.html']
   .map(f => path.join(__dirname, f)).find(f => fs.existsSync(f)) || path.join(__dirname, 'index.html');
-const LB_FILE = path.join(__dirname, 'data', 'leaderboard.json');
+const LB_FILE = path.join(DATA_DIR, 'leaderboard.json');
 const ID = /^[a-z0-9]{1,8}$/;
 const DIRECT = new Set(['duel', 'duelok',
-  'trade_req', 'trade_acc', 'trade_no', 'trade_offer', 'trade_ok', 'trade_cancel']);
+  'trade_req', 'trade_acc', 'trade_no', 'trade_offer', 'trade_ok', 'trade_fin', 'trade_cancel']);
 
 const clean = (v, n) => String(v == null ? '' : v).replace(/[<>&"'`\\]/g, '').slice(0, n);
 const num = v => (Number.isFinite(v) ? Math.round(v) : 0);
@@ -32,7 +33,7 @@ const lbTop = () => Object.fromEntries(Object.entries(lb).sort((a, b) => b[1] - 
 
 // ---------- บัญชี + เซฟบนเซิร์ฟเวอร์ (ชื่อ + PIN, เก็บ PIN แบบ scrypt) ----------
 const crypto = require('crypto');
-const DATA = path.join(__dirname, 'data'), AC_FILE = path.join(DATA, 'accounts.json'), SF = path.join(DATA, 'secret.txt');
+const DATA = DATA_DIR, AC_FILE = path.join(DATA, 'accounts.json'), SF = path.join(DATA, 'secret.txt');
 fs.mkdirSync(path.join(DATA, 'saves'), { recursive: true });
 const atomic = (f, s) => { fs.writeFileSync(f + '.tmp', s); fs.renameSync(f + '.tmp', f); };
 let ac = Object.create(null);
@@ -93,7 +94,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'POST' && req.url.startsWith('/api/')) return api(req, res);
   if (req.url === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ ok: true, online: wss.clients.size }));
+    return res.end(JSON.stringify({ ok: true, online: wss.clients.size, disk: !!process.env.DATA_DIR }));
   }
   if (req.url.split('?')[0] === '/') {
     return fs.readFile(PAGE, (err, buf) => {
@@ -126,11 +127,18 @@ function sanitize(m, ws) {
       Object.assign(o, { x: num(m.x), y: num(m.y), d: num(m.d), w: num(m.w) });
       if (m.look && typeof m.look === 'object' && JSON.stringify(m.look).length < 400) o.look = m.look;
       if (m.lead) o.lead = { si: num(m.lead.si), lvl: num(m.lead.lvl) };
+      o.fol = Array.isArray(m.fol) ? m.fol.slice(0, 4).filter(f => f && Array.isArray(f.sh) && f.sh.length >= 3 && f.sh.length <= 4 && f.sh.every(v => typeof v === 'string' && v.length <= 20)).map(f => ({ sh: f.sh.slice(0) })) : [];
       break;
     case 'chat': o.scope = clean(m.scope, 6); o.text = clean(m.text, 120); break;
     case 'duel': o.lead = { si: num(m.lead && m.lead.si), lvl: num(m.lead && m.lead.lvl) }; break;
     case 'pay': case 'paydecl': o.amount = Math.max(0, Math.min(1e9, num(m.amount))); break;
-    case 'trade_offer': case 'trade_ok': o.ver = num(m.ver); if (m.items) o.items = m.items; break;
+    case 'trade_offer':
+      o.ver = num(m.ver); o.coins = Math.max(0, Math.min(1e9, num(m.coins)));
+      o.items = (Array.isArray(m.items) ? m.items.slice(0, 8) : []).map(q => ({ si: num(q && q.si), lvl: num(q && q.lvl), exp: num(q && q.exp), hp: num(q && q.hp), mega: !!(q && q.mega), ball: q && typeof q.ball === 'string' ? clean(q.ball, 8) : null }));
+      o.bag = {}; for (const k of ['stone', 'basic', 'great', 'max']) o.bag[k] = Math.max(0, Math.min(9999, num(m.bag && m.bag[k])));
+      break;
+    case 'trade_ok': o.ver = num(m.ver); o.seen = num(m.seen); break;
+    case 'trade_fin': o.ver = num(m.ver); break;
     case 'adm': Object.assign(o, m); o.id = ws.id; break;
   }
   if (typeof m.to === 'string' && ID.test(m.to)) o.to = m.to;
@@ -199,6 +207,11 @@ wss.on('connection', ws => {
     if (m.type === 'adm' && !ws.admin) return;
     if (m.type !== 'pos' && m.type !== 'chat' && m.type !== 'adm' && !DIRECT.has(m.type)) return;
 
+    if (m.type === 'duel' || m.type === 'trade_req') {   // คูลดาวน์ส่งคำขอ 30 วินาที (กันเครื่องที่แก้ไฟล์ข้ามคูลดาวน์)
+      ws.req = ws.req || {}; const t = Date.now();
+      if (t - (ws.req[m.type] || 0) < 29000) return;
+      ws.req[m.type] = t;
+    }
     const out = sanitize(m, ws);
     if (out.to) {
       const t = byId.get(out.to);
@@ -229,4 +242,7 @@ function shutdown() { lbDirty = true; saving = false; try { fs.mkdirSync(path.di
 process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
 process.on('uncaughtException', e => console.error('error:', e));   // เซิร์ฟเวอร์ไม่ล้มเพราะข้อผิดพลาดเดียว
 
-server.listen(PORT, () => console.log(`โลกพิกเซลออนไลน์ที่ http://localhost:${PORT}`));
+server.listen(PORT, () => {
+  console.log(`โลกพิกเซลออนไลน์ที่ http://localhost:${PORT}`);
+  console.log('ข้อมูลผู้เล่นเก็บที่:', DATA_DIR, process.env.DATA_DIR ? '' : '(ยังไม่ได้ตั้ง DATA_DIR ข้อมูลอาจหายตอน deploy ใหม่)');
+});

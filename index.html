@@ -69,7 +69,7 @@ button:disabled{opacity:.45}
 <script>
 const $=i=>document.getElementById(i),R=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const cv=$('c');let x=cv.getContext('2d');x.imageSmoothingEnabled=false;
-const VW=360,VH=250,WW=2600,WH=1700,DAYLEN=600,KEY='pixel-world',TD=['จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์','อาทิตย์'];
+const VW=360,VH=250,MINX=-600,WW=2600,WH=2300,DAYLEN=600,KEY='pixel-world',TD=['จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์','อาทิตย์'];
 const K={u:0,d:0,l:0,r:0};
 const box=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
 const PAL={sh:['#e63946','#2a9d8f','#f4a261','#457b9d','#9b5de5','#eeeeee','#ffd166','#06d6a0'],pa:['#264653','#3d405b','#6d597a','#1b1b1b','#7f5539','#4a4e69'],ha:['#2b1d0e','#d4a017','#b5179e','#7b2cbf','#ff6b6b','#e0e0e0']};
@@ -156,6 +156,7 @@ const HOME={x:120,y:120,w:200,h:140},GAP=[HOME.x+HOME.w/2-15,HOME.x+HOME.w/2+15]
 const wallRects=h=>{const g0=h.x+h.w/2-15,g1=h.x+h.w/2+15;return[[h.x,h.y,h.w,8],[h.x,h.y,8,h.h],[h.x+h.w-8,h.y,8,h.h],[h.x,h.y+h.h-8,g0-h.x,8],[g1,h.y+h.h-8,h.x+h.w-g1,8]]};
 const WR=b=>wallRects({x:b[0],y:b[1],w:b[2],h:b[3]});
 const BLD=[[420,140,140,110,'#f0c9b9','#d0917f','ร้านขนม'],[760,110,150,130,'#c4e6d0','#7fbf9a','ธนาคาร'],[1100,120,130,120,'#dccbf2','#a68ad0','ห้าง'],[300,420,180,100,'#fff','#ff8fb8','คาเฟ่'],[700,430,160,100,'#fff','#8ac6ff','โรงเรียน'],[1050,430,160,110,'#fff','#ffd24d','บ้านเพื่อน']];
+BLD.push([24,130,84,84,'#e8ecff','#5b6bb0','หอดูดาว']);
 const PARK=[900,300,90,60],SHOPZ=[1120,252,90,26],FOREST=[0,600,640,1000];
 const SOL=[...wallRects(HOME),...BLD.map(b=>[b[0],b[1],b[2],b[3]])];
 const inRect=(p,r,m=0)=>p[0]>r[0]-m&&p[0]<r[0]+r[2]+m&&p[1]>r[1]-m&&p[1]<r[1]+r[3]+m;
@@ -171,7 +172,7 @@ for(let i=0;i<300;i++){
 }
 
 // ---------- ชน การเดิน ----------
-function hit(X,Y){if(X<6||X>WW-8||Y<22||Y>WH-8)return true;return SOL.some(r=>X+5>r[0]&&X-5<r[0]+r[2]&&Y>r[1]&&Y-4<r[1]+r[3])}
+function hit(X,Y){if(X<MINX+6||X>WW-8||Y<22||Y>WH-8)return true;return SOL.some(r=>X+5>r[0]&&X-5<r[0]+r[2]&&Y>r[1]&&Y-4<r[1]+r[3])}
 function mv(e,dx,dy){let m=0;if(dx&&!hit(e.x+dx,e.y)){e.x+=dx;m=1}if(dy&&!hit(e.x,e.y+dy)){e.y+=dy;m=1}e.w=m;if(dx||dy)e.d=Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);return m}
 
 // ---------- ตัวละคร ----------
@@ -213,7 +214,7 @@ function bld(b){const[a,c,w,h,col,roof,name]=b;
  box('#7a4a2a',a+w/2-7,c+h-16,14,16);box('#ffd166',a+w/2+3,c+h-8,2,2);
  x.font='bold 9px sans-serif';x.textAlign='center';x.fillStyle='#3a2038';x.fillText(name,a+w/2,c-30)}
 function ground(cx,cy){
- box('#bfe8c4',0,0,WW,WH);
+ box('#bfe8c4',MINX,0,WW-MINX,WH);box('#f2d6a2',MINX,0,600,WH);box('#2f7d4a',0,1700,WW,WH-1700);
  box('#4f9d5a',...FOREST);box('#3f8a4a',FOREST[0]+30,FOREST[1]+60,120,40);box('#3f8a4a',FOREST[0]+300,FOREST[1]+200,160,50);
  for(let i=0;i<500;i++){const a=(i*97)%WW,b=(i*53)%WH;if(a>cx-4&&a<cx+VW&&b>cy-4&&b<cy+VH)box(i%7?'#a9dcb0':'#ffd0e4',a,b,2,2)}
  ROADS.forEach(([a,b,w,h])=>{box('#e2c9a8',a-2,b-2,w+4,h+4);box('#f3e3cf',a,b,w,h)});
@@ -228,7 +229,8 @@ function bubble(e,t){x.font='bold 10px sans-serif';const w=x.measureText(t).widt
 
 // ---------- สถานะเกม ----------
 const P={name:'',x:300,y:330,d:0,w:0,msg:'',mt:0,look:{bt:0,sk:1,sh:0,pa:0,ha:0,hat:0}};
-let G={party:[],bag:{basic:5,great:2,max:1},coins:30,bank:0,tr:[0,0,0,0,0],trDay:[-1,-1,-1,-1,-1],dex:[],follow:[],box:[],wins:0,OWN:[1]};
+let IGN=new Set(),DUELOPP='',QKD=-1,REQCD={duel:0,trade:0};
+let G={party:[],bag:{basic:5,great:2,max:1},coins:30,bank:0,tr:[0,0,0,0,0],trDay:[-1,-1,-1,-1,-1],dex:[],follow:[],box:[],wins:0,OWN:[1],qd:-1,qa:false};
 let ST={f:80,p:80,m:70,c:80},tod=8,day=1,WILD=[],RP={},menuOn=false,mode='field',B=null,A={pOff:0,eOff:0,flash:'',ft:0,lunge:'',lt:0,ball:null,shake:0},Q=[],cur=null,timer=0,T=0,last=0,spawnT=0,sendT=0,camX=0,camY=0;
 const PID=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');
 const night=()=>tod>=20||tod<6;
@@ -240,9 +242,21 @@ const ZONES=[
  {r:[140,220,40,24],n:'🍙 ตู้เย็น',f:()=>{ST.f=Math.min(100,ST.f+40);toast('🍙 อิ่มแล้ว')}},
  {r:[240,220,50,24],n:'🛁 อ่างอาบน้ำ',f:()=>{ST.c=100;toast('🛁 สะอาดสดชื่น')}},
  {r:PARK,n:'🛝 ลานเล่น',f:()=>{ST.m=Math.min(100,ST.m+40);ST.p=Math.max(0,ST.p-10);toast('🛝 สนุกจัง!')}},
- {r:SHOPZ,n:'🛍️ ร้านค้า',f:shopUI}
+ {r:SHOPZ,n:'🛍️ ร้านค้า',f:shopUI},
+ {r:[24,130,84,84],n:'🔭 หอดูดาว',f:()=>openObservatory()}
 ];
 const zoneNear=()=>ZONES.find(z=>P.x>z.r[0]-14&&P.x<z.r[0]+z.r[2]+14&&P.y>z.r[1]-14&&P.y<z.r[1]+z.r[3]+14);
+function openObservatory(){
+ if(G.qd===day)return openModal(`<b>🔭 หอดูดาว</b><br>วันนี้ทำเควสแล้ว กลับมาใหม่พรุ่งนี้<br><button onclick="closeModal()">ปิด</button>`);
+ if(!G.qa)return openModal(`<b>🔭 หอดูดาว</b><br>เควสวันนี้: ชนะการต่อสู้กับผู้เล่นคนอื่น 1 ครั้ง<br><small>รางวัล 2,100 EXP (ให้สัตว์ที่สู้) และ 1,000 เหรียญ ทำได้วันละ 1 ครั้ง</small><br><button onclick="acceptQuest()">รับเควส</button><button onclick="closeModal()">ปิด</button>`);
+ openModal(`<b>🔭 หอดูดาว</b><br>เควสกำลังทำอยู่: ชนะผู้เล่นคนอื่น 1 ครั้ง<br><button onclick="questChallenge()">⚔️ ท้าผู้เล่นสุ่ม</button><button onclick="closeModal()">ปิด</button>`);
+}
+function acceptQuest(){G.qa=true;closeModal();toast('รับเควสแล้ว!');saveNow(true)}
+function questChallenge(){
+ const ids=Object.keys(RP);
+ if(!ids.length){closeModal();return toast('ไม่มีผู้เล่นออนไลน์ตอนนี้')}
+ askDuel(ids[Math.floor(R()*ids.length)]);
+}
 function bankUI(){openModal(`<b>🏦 ธนาคาร</b><br>ในกระเป๋า 🪙${G.coins} · ในธนาคาร 🪙${G.bank}<br><button onclick="bankMove(1)">ฝาก 20</button><button onclick="bankMove(-1)">ถอน 20</button><br><button onclick="closeModal()">ปิด</button>`)}
 function bankMove(d){if(d>0){if(G.coins<20)return toast('เหรียญไม่พอ');G.coins-=20;G.bank+=20}else{if(G.bank<20)return toast('เงินฝากไม่พอ');G.bank-=20;G.coins+=20}bankUI();saveNow(true)}
 function trainUI(){if(!G.party.length)return toast('ยังไม่มีสัตว์ประหลาด');if(G.coins<5)return toast('เหรียญไม่พอ');const p=G.party[0];if(p.lvl>=100)return toast(p.n+' ถึงเลเวลสูงสุด (100) แล้ว');G.coins-=5;p.exp+=25;while(p.lvl<100&&p.exp>=needExp(p.lvl)){p.exp-=needExp(p.lvl);p.lvl++;sfx('levelup');statsOf(p);const e=SP[p.si].evo;if(e&&p.lvl>=e[0]){const f=p.n;p.si=Array.isArray(e[1])?e[1][R()*e[1].length|0]:e[1];p.th=SP[p.si].th;p.sh=SP[p.si].sh;p.mv=SP[p.si].mv;p.n=SP[p.si].n+(p.mega?' ★':'');statsOf(p);p.hp=p.maxHp;toast(f+' วิวัฒนาการเป็น '+p.n+'!')}}if(p.lvl>=100)p.exp=Math.min(p.exp,needExp(100)-1);toast(p.n+' ได้รับ 25 EXP จากการฝึก');saveNow(true)}
@@ -254,7 +268,7 @@ const SVC=[
  ['🎓 ฝึกสอน',trainUI,'#b5e48c'],
  ['🎁 บ้านเพื่อน',()=>{if(G.coins<10)return toast('เหรียญไม่พอ');G.coins-=10;G.bag.basic++;toast('🎁 ได้แคปซูลธรรมดา 1 อัน');saveNow(true)},'#e0c3fc']
 ];
-BLD.forEach((b,i)=>ZONES.push({r:[b[0]+b[2]/2-14,b[1]+b[3]+2,28,14],n:SVC[i][0],f:SVC[i][1],c:SVC[i][2]}));
+BLD.forEach((b,i)=>{if(SVC[i])ZONES.push({r:[b[0]+b[2]/2-14,b[1]+b[3]+2,28,14],n:SVC[i][0],f:SVC[i][1],c:SVC[i][2]})});
 ZONES.push({r:[1260,252,90,26],n:'🏥 โปเกม่อนเซนเตอร์ 🪙20',f:healUI,c:'#ffd6e0'});
 const inHome=(e=P)=>e.x>HOME.x&&e.x<HOME.x+HOME.w&&e.y>HOME.y&&e.y<HOME.y+HOME.h;
 function bed(){
@@ -265,7 +279,7 @@ function bed(){
 }
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2200)}
 function act(){if(mode!=='field'||menuOn)return;
- if(CHEST&&Math.hypot(P.x-CHEST.x,P.y-CHEST.y)<30)return openChest();
+ if(CHEST&&Math.hypot(P.x-CHEST.x,P.y-CHEST.y)<30)return openChest(1);if(CHEST2&&Math.hypot(P.x-CHEST2.x,P.y-CHEST2.y)<30)return openChest(2);
  const t=TRN.find(t=>Math.hypot(P.x-t.x,P.y-t.y)<34);if(t)return openTrainer(t.i);
  const z=zoneNear();if(z)z.f()}
 
@@ -274,12 +288,23 @@ function randomSpecies(forest){
  if(R()<(EV===2?.1:.01))return 8;if(forest&&R()<.5)return 0;
  const pool=[1,2,3,4,5,6,9,20,27,30,33,35,36,42];return pool[Math.floor(R()*pool.length)];
 }
+const inDesert=p=>p[0]<0,inJungle=p=>p[1]>1700;
+const WANDER=[
+ {n:'นักเดินทางทราย',x:-300,y:500,vx:0,vy:0,t:0,d:0,w:0,look:{bt:0,sk:2,sh:2,pa:4,ha:0,hat:0}},
+ {n:'นักสำรวจทราย',x:-120,y:1100,vx:0,vy:0,t:0,d:0,w:0,look:{bt:1,sk:1,sh:5,pa:3,ha:1,hat:0}},
+ {n:'นักพฤกษศาสตร์',x:700,y:1900,vx:0,vy:0,t:0,d:0,w:0,look:{bt:0,sk:3,sh:7,pa:2,ha:2,hat:0}},
+ {n:'ผู้ดูแลป่า',x:1500,y:2100,vx:0,vy:0,t:0,d:0,w:0,look:{bt:1,sk:0,sh:1,pa:5,ha:5,hat:0}}
+];
+function updWander(dt){for(const w of WANDER){w.t-=dt;if(w.t<=0){w.t=1.5+R()*3;const a=Math.floor(R()*5);w.vx=[1,-1,0,0,0][a];w.vy=[0,0,1,-1,0][a]}
+ if(w.vx||w.vy){const ox=w.x,oy=w.y;mv(w,w.vx*18*dt,w.vy*18*dt);if(Math.hypot(w.x-ox,w.y-oy)<.01)w.t=0}}}
+const BIOME_TH={desert:['หิน','ไฟ','ต่อสู้','ปกติ'],jungle:['พืช','น้ำ','เงา','จิต','ปกติ']};
+function biomePick(bio){const pool=[];SP.forEach((s,k)=>{if(BIOME_TH[bio].includes(s.th)&&!s.cheat&&!s.rare8)pool.push(k)});return pool.length?pool[R()*pool.length|0]:0}
 function spawnWild(){
  const lead=G.party.find(p=>p.hp>0)||G.party[0],avg=lead?lead.lvl:5; // เลเวลสัตว์ป่าอิงตัวที่ออกสู้ก่อน (เดิมใช้ค่าเฉลี่ยทั้งทีม)
  for(let k=0;k<12;k++){
   const ang=R()*Math.PI*2,dist=260+R()*380;
   const px=P.x+Math.cos(ang)*dist,py=P.y+Math.sin(ang)*dist;
-  if(px<8||py<8||px>WW-8||py>WH-8||hit(px,py))continue;
+  if(px<MINX+8||py<8||px>WW-8||py>WH-8||hit(px,py))continue;
   const forest=inF([px,py]),si=(inSnowZ([px,py])&&R()<.4)?ICE[Math.floor(R()*ICE.length)]:randomSpecies(forest);
   if(si===0&&!forest)continue;
   WILD.push({si,lvl:Math.round(cl(avg+(R()<.5?-1:1)*(10+R()*10),2,100)),x:px,y:py,vx:0,vy:0,t:0,st:mk(si,1)});
@@ -327,7 +352,7 @@ function startBattle(w){
  say(()=>`ไป ${B.p.n}!`,1);
  B.onDone=()=>{B.phase='input';showMain()};
 }
-function turn(mi){if(!B||B.phase!=='input')return;B.phase='busy';actHTML('');const em=B.e.mv[Math.floor(R()*B.e.mv.length)];let order=[['p',B.p.mv[mi]],['e',em]];if(spdAb(B.e)>spdAb(B.p))order.reverse();for(const[s,m]of order){doAttack(s,m);const c=s==='p'?B.p:B.e;if(abOf(c)==='double'&&R()<DOUBLE_P){say(()=>'⚡ สองจังหวะ! โจมตีซ้ำ',.5);doAttack(s,m)}if(m[0]==='ควบคุม'){const rr=R(),nrep=rr<CTRL_REP2?2:rr<CTRL_REP2+CTRL_REP1?1:0;for(let q=0;q<nrep;q++){say(()=>'🌀 ควบคุม! ใช้ซ้ำอีกครั้ง'+(nrep>1?' ('+(q+1)+'/'+nrep+')':''),.5);doAttack(s,m)}}}say(()=>burnTick(),.7);B.onDone=afterTurn}
+function turn(mi){if(!B||B.phase!=='input')return;B.phase='busy';actHTML('');const em=B.e.mv[Math.floor(R()*B.e.mv.length)];let order=[['p',B.p.mv[mi]],['e',em]];if(spdAb(B.e)>spdAb(B.p))order.reverse();for(const[s,m]of order){doAttack(s,m);const c=s==='p'?B.p:B.e;if((abOf(c)==='double'&&R()<DOUBLE_P)||(abOf(c)==='ping'&&R()<.3)){say(()=>abOf(c)==='ping'?'🔔 ปิงเกอร์ได้ตี 2 เทิร์นติดต่อกัน!':'⚡ สองจังหวะ! โจมตีซ้ำ',.5);doAttack(s,m)}if(m[0]==='ควบคุม'){const rr=R(),nrep=rr<CTRL_REP2?2:rr<CTRL_REP2+CTRL_REP1?1:0;for(let q=0;q<nrep;q++){say(()=>'🌀 ควบคุม! ใช้ซ้ำอีกครั้ง'+(nrep>1?' ('+(q+1)+'/'+nrep+')':''),.5);doAttack(s,m)}}}say(()=>burnTick(),.7);B.onDone=afterTurn}
 function afterTurn(){if(B.e.hp<=0&&B.foes&&B.foes.length){B.e=B.foes.shift();say(()=>`${B.trainer!==undefined?TRN[B.trainer].n:B.adv!==undefined?ADV[B.adv].name:SUPER.name} ส่ง ${B.e.n} ออกมา!`,1.1);B.onDone=()=>{B.phase='input';showMain()};return}if(B.e.hp<=0)return winBattle();if(B.p.hp<=0)return faintPlayer();B.phase='input';showMain()}
 function faintPlayer(){
  const nxt=G.party.find(p=>p.hp>0);
@@ -385,7 +410,7 @@ function openDex(){
  const rows=SP.map((s,i)=>{const seen=G.dex.includes(i),c=G.dex.includes(100+i);return `<div class="rw"><span>#${String(i+1).padStart(2,'0')} ${seen?s.n:'???'}</span><small>${seen?s.th+' · '+(c?'✅ จับแล้ว':'👁️ เจอแล้ว'):'ยังไม่เคยเจอ'}</small></div>`}).join('');
  openModal(`<b>📖 โปเกม่อนป่า (Pokédex)</b><br><small>เจอแล้ว ${seenN}/${SP.length} · จับแล้ว ${capN}/${SP.length}</small><br>${rows}<br><button onclick="closeModal()">ปิด</button>`);
 }
-let EV=null,CHEST=null;
+let EV=null,CHEST=null,CHEST2=null;
 const EVN=['🌸 เทศกาลดอกไม้: EXP x2','🌟 ฝนดาว: เหรียญ x2','🔥 สัตว์หายากออกบ่อย'];
 function evolveCheck(p){const e=SP[p.si].evo;if(e&&p.lvl>=e[0]){const from=p.n;p.si=Array.isArray(e[1])?e[1][R()*e[1].length|0]:e[1];const s=SP[p.si];p.n=s.n;p.th=s.th;p.sh=s.sh;p.mv=s.mv;statsOf(p);p.hp=p.maxHp;say(()=>`${from} วิวัฒนาการเป็น ${p.n}!`,1.5)}}
 function healUI(){if(G.coins<20)return toast('เหรียญไม่พอ (ใช้ 🪙20)');G.coins-=20;G.party.forEach(p=>p.hp=p.maxHp);toast('🏥 ฟื้นฟูทีมเรียบร้อย');saveNow(true)}
@@ -395,12 +420,12 @@ function newDay(){
  CHEST=null;
  if(R()<.1){for(let k=0;k<80;k++){const p=[R()*WW,R()*WH];if(free(p)&&!hit(p[0],p[1])){CHEST={x:p[0],y:p[1]};toast('📦 พบหีบลับแล้วในโลก!');break}}}
 }
-function openChest(){
+function openChest(k){
  const r=R();let msg;
  if(r<.7){if(R()<.5){G.coins+=40+(R()*21|0);msg='🪙 เหรียญ'}else{G.bag.basic+=2;msg='แคปซูลธรรมดา x2'}}
  else if(r<.95){if(R()<.5){G.bag.great+=1;msg='แคปซูลซูเปอร์ x1'}else{G.coins+=150;msg='🪙 เหรียญ 150'}}
- else{G.bag.max+=1;const h=1+(R()*HATS.length|0);if(!G.OWN.includes(h))G.OWN.push(h);msg=`แคปซูลพิเศษ x1 และ${HATS[h-1][0]}`}
- CHEST=null;toast('📦 เปิดหีบ! ได้ '+msg);saveNow(true);
+ else{G.bag.max+=1;const hp=HATS.map((_,i)=>i+1).filter(i=>!HAT_LOCK.has(i)),h=hp[R()*hp.length|0];if(!G.OWN.includes(h))G.OWN.push(h);msg=`แคปซูลพิเศษ x1 และ${HATS[h-1][0]}`}
+ if(k===2)CHEST2=null;else CHEST=null;toast('📦 เปิดหีบ! ได้ '+msg);saveNow(true);
 }
 const TRN=[
  {n:'พี่ตะวัน',x:520,y:400,look:{bt:0,sk:1,sh:2,pa:3,ha:0,hat:0}},
@@ -438,7 +463,7 @@ function updField(dt){if(hit(P.x,P.y))unstick();
  if(NAV)navStep(dt);
  const ix=K.r-K.l,iy=K.d-K.u,m=ix&&iy?.7071:1,s=1.4*dt*60*m*(inSnowZ(P)?.85:1);
  mv(P,ix*s,iy*s);if(ix||iy){TRAIL.unshift([P.x,P.y]);if(TRAIL.length>120)TRAIL.pop()}
- updWild(dt);updTrainers(dt);
+ updWild(dt);updTrainers(dt);updWander(dt);
  if(!NAV)for(const w of WILD)if(Math.hypot(w.x-P.x,w.y-P.y)<16){startBattle(w);return}
 }
 function drawField(){
@@ -450,10 +475,11 @@ function drawField(){
  TREES.forEach(([a,b])=>{if(a>cx-20&&a<cx+VW+20&&b>cy-40&&b<cy+VH+20)D.push([b,()=>tree(a,b)])});
  BLD.forEach(b=>D.push([b[1]+b[3],()=>bld(b)]));D.push([HOME.y+HOME.h,()=>bld([HOME.x,HOME.y,HOME.w,HOME.h,'#b5651d','#8b3a2a','บ้านคุณ'])]);
  WILD.forEach(w=>D.push([w.y,()=>{spr(w.st.sh,w.x,w.y-4,2)}]));
- TRN.forEach(t=>D.push([t.y,()=>{human(t,t.look);label(t,t.n)}]));if(SUPER.active&&!SUPER.done)D.push([SUPER.y,()=>{human(SUPER,SUPER.look);label(SUPER,'👑 '+SUPER.name)}]);ADV.forEach(a=>{if(!a.done)D.push([a.y,()=>{human(a,a.look);label(a,'🏅 '+a.name)}])});
+ TRN.forEach(t=>D.push([t.y,()=>{human(t,t.look);label(t,t.n)}]));T5.forEach(a=>{if(!a.done)D.push([a.y,()=>{human(a,a.look);label(a,'🎖️ '+a.name)}])});WANDER.forEach(w=>D.push([w.y,()=>{human(w,w.look);label(w,w.n)}]));if(SUPER.active&&!SUPER.done)D.push([SUPER.y,()=>{human(SUPER,SUPER.look);label(SUPER,'👑 '+SUPER.name)}]);ADV.forEach(a=>{if(!a.done)D.push([a.y,()=>{human(a,a.look);label(a,'🏅 '+a.name)}])});
  OUTDOOR.forEach(o=>D.push([o.r[1]+o.r[3],()=>o.draw()]));PHOUSE.forEach(h=>{D.push([h[1]-2,()=>{box('#f6efe4',h[0],h[1],h[2],h[3]);WR(h).forEach(r=>box('#b5651d',...r))}]);D.push([h[1],()=>bld([h[0],h[1],h[2],h[3],'#f5d6a0','#8b3a2a','บ้านของคุณ'])])});
  G.follow.forEach((idx,k)=>{const m=G.party[idx];if(!m)return;const q=TRAIL[(k+1)*24]||[P.x,P.y];D.push([q[1],()=>{spr(m.sh,q[0],q[1]-6,2)}])});
  if(CHEST)D.push([CHEST.y,()=>{box('#8b5a2b',CHEST.x-8,CHEST.y-6,16,12);box('#ffd60a',CHEST.x-8,CHEST.y-6,16,3);box('#fff8e0',CHEST.x-2,CHEST.y-2,4,4)}]);
+ if(CHEST2)D.push([CHEST2.y,()=>{box('#8b5a2b',CHEST2.x-8,CHEST2.y-6,16,12);box('#ffd60a',CHEST2.x-8,CHEST2.y-6,16,3);box('#fff8e0',CHEST2.x-2,CHEST2.y-2,4,4)}]);
  for(const id in RP){const r=RP[id];D.push([r.y,()=>{human(r,r.look);label(r,r.name);if(r.mtAt>now)bubble(r,r.msg)}])}
  D.push([P.y,()=>{human(P,P.look);label(P,P.name);if(P.mt>0)bubble(P,P.msg)}]);
  D.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());
@@ -481,7 +507,7 @@ function netTick(dt){if(!P.name)return;
 function frame(ts){
  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;T+=dt;passiveTick(dt);netTick(dt);
  if(mode==='battle'&&B){updBattle(dt);if(A.lt>0)A.lt-=dt;if(A.ft>0)A.ft-=dt;if(A.shake>0)A.shake-=dt;if(A.fx)A.fx.t-=dt;if(A.sh>0)A.sh-=dt;if(mode==='battle'&&B)drawBattle()}
- else{if(!menuOn&&P.name)updField(dt);else if(P.name)updWild(dt);camX+=(cl(P.x-VW/2,0,WW-VW)-camX)*.2;camY+=(cl(P.y-VH/2,0,WH-VH)-camY)*.2;drawField()}
+ else{if(!menuOn&&P.name)updField(dt);else if(P.name)updWild(dt);camX+=(cl(P.x-VW/2,MINX,WW-VW)-camX)*.2;camY+=(cl(P.y-VH/2,0,WH-VH)-camY)*.2;drawField()}
  hud();
  requestAnimationFrame(frame);
 }
@@ -500,7 +526,7 @@ function wardrobeUI(){
 }
 function shopUI(){
  openModal(`<b>🛍️ ร้านค้า</b><br>เหรียญ 🪙${G.coins}<br><small>แคปซูล</small><br>`+Object.entries(BALLS).map(([k,v])=>`<div class="rw"><span><b style="color:${BALL_COL[k].top}">●</b> ${v.n} (มี ${G.bag[k]})</span><button onclick="buyBall('${k}')">🪙${v.p}</button></div>`).join('')+
- `<br><small>หมวก</small><br>`+HATS.map(([n,p],i)=>{const id=i+1;return `<div class="rw"><span>${n}</span>${G.OWN.includes(id)?'<small>มีแล้ว</small>':`<button onclick="buyHat(${id})">🪙${p}</button>`}</div>`}).join('')+
+ `<br><small>หมวก</small><br>`+HATS.map(([n,p],i)=>{const id=i+1;if(HAT_LOCK.has(id))return '';return `<div class="rw"><span>${n}</span>${G.OWN.includes(id)?'<small>มีแล้ว</small>':`<button onclick="buyHat(${id})">🪙${p}</button>`}</div>`}).join('')+
  `<br><button onclick="closeModal()">ปิด</button>`);
 }
 function buyBall(k){const p=BALLS[k].p;if(G.coins<p)return toast('เหรียญไม่พอ');G.coins-=p;G.bag[k]++;shopUI();saveNow(true)}
@@ -526,7 +552,7 @@ let WS=null,LBW=-1,LBC={},retry=0,NETOK=false,ACCT=null,NOREC=false;
 const NH={},IDRE=/^[a-z0-9]{1,8}$/;
 const cleanS=v=>String(v).replace(/[<>&"'`\\]/g,'').slice(0,24);
 function netSend(m){if(WS&&WS.readyState===1)WS.send(JSON.stringify({id:PID,...m}))}
-function netRecv(m){if(m.to&&m.to!==PID)return;const h=NH[m.type];if(h)h(m)}
+function netRecv(m){if(m.to&&m.to!==PID)return;if(m.name&&IGN.has(m.name)){if(m.type==='pay'&&m.eid)netSend({type:'paydecl',eid:m.eid});if(['pay','chat','duel','trade_req'].includes(m.type))return}const h=NH[m.type];if(h)h(m)}
 function hello(){if(ACCT)netSend({type:'hello',key:new URLSearchParams(location.search).get('admin')||'',token:ACCT.token})}
 function wsConnect(){
  let w;try{w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host)}catch(e){return setTimeout(wsConnect,5000)}
@@ -555,8 +581,8 @@ $('ci').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preven
 $('ci').addEventListener('input',()=>{const c=$('ci');c.style.height='auto';c.style.height=Math.min(c.scrollHeight,100)+'px'});
 
 // ---------- เซฟ ----------
-function saveNow(quiet){try{localStorage.setItem(KEY,JSON.stringify({name:P.name,x:P.x,y:P.y,look:P.look,party:G.party.map(p=>({si:p.si,lvl:p.lvl,exp:p.exp,hp:p.hp,mega:!!p.mega,ball:p.ball||null})),box:G.box.map(p=>({si:p.si,lvl:p.lvl,exp:p.exp,hp:p.hp,mega:!!p.mega,ball:p.ball||null})),bag:G.bag,coins:G.coins,bank:G.bank,tr:G.tr,trDay:G.trDay,dex:G.dex,follow:G.follow,wins:G.wins,own:G.OWN,tod,day,ST}))}catch(e){}if(!quiet)toast('💾 เซฟแล้ว')}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!s||!s.name)return false;Object.assign(P,{name:s.name,x:s.x,y:s.y,look:{...P.look,...s.look}});G.party=(s.party||[]).map(o=>{const m=mk(o.si,o.lvl);m.exp=o.exp;m.ball=o.ball||undefined;if(o.mega){m.mega=true;statsOf(m);m.n=SP[m.si].n+' ★'}m.hp=Math.min(o.hp,m.maxHp);return m});G.box=(s.box||[]).map(o=>{const m=mk(o.si,o.lvl);m.exp=o.exp;m.ball=o.ball||undefined;if(o.mega){m.mega=true;statsOf(m);m.n=SP[m.si].n+' ★'}m.hp=Math.min(o.hp,m.maxHp);return m});G.bag={...G.bag,...s.bag};G.coins=s.coins??30;G.bank=s.bank||0;G.tr=s.tr||[0,0,0,0,0];G.dex=s.dex||[];G.follow=s.follow||[];G.trDay=s.trDay||[-1,-1,-1,-1,-1];G.wins=s.wins||0;G.OWN=s.own||[1];tod=s.tod;day=s.day;Object.assign(ST,s.ST||{});return true}catch(e){return false}}
+function saveNow(quiet){try{localStorage.setItem(KEY,JSON.stringify({name:P.name,x:P.x,y:P.y,look:P.look,party:G.party.map(p=>({si:p.si,lvl:p.lvl,exp:p.exp,hp:p.hp,mega:!!p.mega,ball:p.ball||null})),box:G.box.map(p=>({si:p.si,lvl:p.lvl,exp:p.exp,hp:p.hp,mega:!!p.mega,ball:p.ball||null})),bag:G.bag,coins:G.coins,bank:G.bank,tr:G.tr,trDay:G.trDay,dex:G.dex,follow:G.follow,wins:G.wins,own:G.OWN,candy:G.candy|0,qst:G.qst||null,xp3:XP3_UNTIL||0,qd:G.qd,qa:G.qa,loss:G.loss|0,dd:G.duelDay||{},ign:[...IGN],qk:QKD,tod,day,ST}))}catch(e){}if(!quiet)toast('💾 เซฟแล้ว')}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!s||!s.name)return false;Object.assign(P,{name:s.name,x:s.x,y:s.y,look:{...P.look,...s.look}});G.party=(s.party||[]).map(o=>{const m=mk(o.si,o.lvl);m.exp=o.exp;m.ball=o.ball||undefined;if(o.mega){m.mega=true;statsOf(m);m.n=SP[m.si].n+' ★'}m.hp=Math.min(o.hp,m.maxHp);return m});G.box=(s.box||[]).map(o=>{const m=mk(o.si,o.lvl);m.exp=o.exp;m.ball=o.ball||undefined;if(o.mega){m.mega=true;statsOf(m);m.n=SP[m.si].n+' ★'}m.hp=Math.min(o.hp,m.maxHp);return m});G.bag={...G.bag,...s.bag};G.coins=s.coins??30;G.bank=s.bank||0;G.qd=s.qd??-1;G.qa=!!s.qa;G.tr=s.tr||[0,0,0,0,0];G.dex=s.dex||[];G.follow=s.follow||[];G.trDay=s.trDay||[-1,-1,-1,-1,-1];G.wins=s.wins||0;G.OWN=s.own||[1];G.candy=s.candy|0;G.qst=s.qst||null;XP3_UNTIL=s.xp3||0;tod=s.tod;day=s.day;G.loss=s.loss|0;G.duelDay=s.dd||{};IGN=new Set(s.ign||[]);QKD=s.qk??-1;Object.assign(ST,s.ST||{});return true}catch(e){return false}}
 // ---------- บ้าน พิพิธภัณฑ์ ผู้ติดตาม เสียง ----------
 const PHOUSE=[[1500,560,120,90],[1950,1000,120,90],[300,1200,120,90]];
 PHOUSE.forEach(h=>{SOL.push([h[0],h[1],h[2],h[3]]);ZONES.push({r:[h[0]+h[2]/2-14,h[1]+h[3]+2,28,14],n:'🏠 บ้านของคุณ',f:homeMenu,c:'#f6efe4'})});
@@ -586,17 +612,17 @@ let KEYBUF='',KEYCB=null,KEYTITLE='';
 function keypad(title,cb){KEYBUF='';KEYCB=cb;KEYTITLE=title;showKeypad()}
 function showKeypad(){openModal(`<b>${KEYTITLE}</b><div style="font-size:24px;text-align:center;min-height:34px;background:#fff0f6;border-radius:8px;margin:6px 0">${KEYBUF||'0'}</div>`+[1,2,3,4,5,6,7,8,9,'⌫',0,'✔'].map(k=>`<button style="width:28%;margin:3px;font-size:18px" onclick="kp('${k}')">${k}</button>`).join('')+`<br><button onclick="closeModal()">ยกเลิก</button>`)}
 function kp(k){if(k==='⌫'){KEYBUF=KEYBUF.slice(0,-1);return showKeypad()}if(k==='✔'){const v=parseInt(KEYBUF||'0',10),cb=KEYCB;KEYCB=null;closeModal();if(cb)cb(v);return}if(KEYBUF.length<6)KEYBUF+=k;showKeypad()}
-function nearRemote(){let best=null,bd=40;for(const id in RP){const r=RP[id];const d=Math.hypot(r.x-P.x,r.y-P.y);if(d<bd){bd=d;best=[id,r]}}return best}
+function nearRemote(){let best=null,bd=40;for(const id in RP){const r=RP[id];if(IGN.has(r.name))continue;const d=Math.hypot(r.x-P.x,r.y-P.y);if(d<bd){bd=d;best=[id,r]}}return best}
 function act(){
  if(mode!=='field'||menuOn)return;
  const nr=nearRemote();if(nr)return openSocial(nr[0],nr[1]);
- if(CHEST&&Math.hypot(P.x-CHEST.x,P.y-CHEST.y)<30)return openChest();
- const adv=ADV.find(a=>!a.done&&Math.hypot(P.x-a.x,P.y-a.y)<34);if(adv)return openAdv(ADV.indexOf(adv));if(SUPER.active&&Math.hypot(P.x-SUPER.x,P.y-SUPER.y)<34)return openSuper();const t=TRN.find(t=>Math.hypot(P.x-t.x,P.y-t.y)<34);if(t)return openTrainer(t.i);
+ if(CHEST&&Math.hypot(P.x-CHEST.x,P.y-CHEST.y)<30)return openChest(1);if(CHEST2&&Math.hypot(P.x-CHEST2.x,P.y-CHEST2.y)<30)return openChest(2);
+ if(xtraAct())return;const t5=T5.find(a=>!a.done&&Math.hypot(P.x-a.x,P.y-a.y)<34);if(t5)return openT5(T5.indexOf(t5));const adv=ADV.find(a=>!a.done&&Math.hypot(P.x-a.x,P.y-a.y)<34);if(adv)return openAdv(ADV.indexOf(adv));if(SUPER.active&&Math.hypot(P.x-SUPER.x,P.y-SUPER.y)<34)return openSuper();const t=TRN.find(t=>Math.hypot(P.x-t.x,P.y-t.y)<34);if(t)return openTrainer(t.i);
  const z=zoneNear();if(z)z.f()}
 function openSocial(id,r){openModal(`<b>👥 ${r.name}</b><br><small>${r.lead?'ตัวหลัก Lv.'+r.lead.lvl:'ยังไม่มีสัตว์ประหลาด'}</small><br><button onclick="askDuel('${id}')">⚔️ ชวนต่อสู้</button><button onclick="askPay('${id}')">💸 โอนเงิน</button><br><button onclick="closeModal()">ปิด</button>`)}
-function askDuel(id){if(!G.party.some(p=>p.hp>0))return toast('ทีมหมดแรง');const L=G.party[0];netSend({type:'duel',to:id,name:P.name,lead:{si:L.si,lvl:L.lvl}});closeModal();toast('ส่งคำชวนแล้ว รอการตอบรับ')}
+function askDuel(id){if(!G.party.some(p=>p.hp>0))return toast('ทีมหมดแรง');const L=G.party[0];if(!reqCool('duel'))return;netSend({type:'duel',to:id,name:P.name,lead:{si:L.si,lvl:L.lvl}});REQCD.duel=Date.now()+30000;closeModal();toast('ส่งคำชวนแล้ว รอการตอบรับ')}
 function askPay(id){keypad('💸 จำนวนเหรียญที่จะโอน',v=>{if(v<=0)return toast('จำนวนไม่ถูกต้อง');if(v>G.coins)return toast('เหรียญไม่พอ');G.coins-=v;netSend({type:'pay',to:id,name:P.name,amount:v});toast('ส่งคำขอโอน 🪙'+v+' แล้ว (หักจากกระเป๋าไว้ก่อน)')})}
-function acceptDuel(id,si,lvl){closeModal();netSend({type:'duelok',to:id});startDuel(si,lvl)}
+function acceptDuel(id,si,lvl){DUELOPP=(RP[id]||{}).name||id;closeModal();netSend({type:'duelok',to:id});startDuel(si,lvl)}
 function acceptPay(eid){netSend({type:'payacc',eid});closeModal()}
 function declineMsg(id,eid){if(eid)netSend({type:'paydecl',eid});closeModal()}
 function startDuel(si,lvl){
@@ -607,8 +633,8 @@ function startDuel(si,lvl){
  say(()=>`ไป ${B.p.n}!`,1);
  B.onDone=()=>{B.phase='input';showMain()};
 }
-NH.duel=m=>{const l=m.lead||{si:0,lvl:5},si=l.si|0,lv=l.lvl|0;openModal(`<b>⚔️ ${m.name} ชวนต่อสู้!</b><br><small>ตัวหลักของเขา Lv.${lv}</small><br><button onclick="acceptDuel('${m.id}',${si},${lv})">รับคำท้า</button><button onclick="declineMsg('${m.id}')">ปฏิเสธ</button>`)};
-NH.duelok=m=>{const r=RP[m.id];if(r&&r.lead)startDuel(r.lead.si|0,r.lead.lvl|0)};
+NH.duel=m=>{const l=m.lead||{si:0,lvl:5},si=l.si|0,lv=l.lvl|0;openModal(`<b>⚔️ ${m.name} ชวนต่อสู้!</b><br><small>ตัวหลักของเขา Lv.${lv}</small><br><button onclick="acceptDuel('${m.id}',${si},${lv})">รับคำท้า</button><button onclick="declineMsg('${m.id}')">ปฏิเสธ</button><button onclick="ignoreP('${m.name}')">🚫 ไม่สนใจ</button>`)};
+NH.duelok=m=>{const r=RP[m.id];if(r&&r.lead){DUELOPP=r.name||m.id;startDuel(r.lead.si|0,r.lead.lvl|0)}};
 NH.pay=m=>{const n=m.amount|0;if(n<=0||!/^[a-f0-9]{12}$/.test(m.eid))return;openModal(`<b>💸 ${m.name} โอนให้คุณ 🪙${n}</b><br><button onclick="acceptPay('${m.eid}')">รับเงิน</button><button onclick="declineMsg('${m.id}','${m.eid}')">ปฏิเสธ</button>`)};
 NH.payget=m=>{const n=m.amount|0;if(n>0){G.coins+=n;toast('🪙'+n+' เข้ากระเป๋าแล้ว');saveNow(true)}};
 NH.kicked=()=>{NOREC=true;toast('บัญชีนี้เข้าสู่ระบบจากที่อื่นแล้ว')};
@@ -672,7 +698,8 @@ function newDay(){
  RAIN=R()<.1;
  CHEST=null;
  if(R()<.1){for(let k=0;k<80;k++){const p=[R()*WW,R()*WH];if(free(p)&&!hit(p[0],p[1])){CHEST={x:p[0],y:p[1]};toast('📦 พบหีบลับแล้วในโลก!');break}}}
- if(R()<.01&&WILD.filter(w=>w.hard).length<2){
+ CHEST2=null;if(R()<.01){for(let k=0;k<80;k++){const dsrt=R()<.5;const p=dsrt?[MINX+30+R()*540,30+R()*(WH-60)]:[30+R()*(WW-60),1720+R()*(WH-1750)];if(!hit(p[0],p[1])){CHEST2={x:p[0],y:p[1]};toast('📦 พบหีบสมบัติในดินแดนใหม่!');break}}}
+  if(R()<.01&&WILD.filter(w=>w.hard).length<2){
   for(let k=0;k<80;k++){const p=[R()*WW,R()*WH];if(free(p)&&!hit(p[0],p[1])){const si=HARD[R()*HARD.length|0],lvl=35+(R()*11|0);WILD.push({si,lvl,x:p[0],y:p[1],vx:0,vy:0,t:0,st:mk(si,1),hard:true});toast('⚠️ วันนี้มีตัวโหดปรากฏในโลก!');break}}
  }
  if(RAIN)setTimeout(()=>toast('🌧️ ฝนตกวันนี้ ตัวหายากจะออกง่ายขึ้น'),2600);
@@ -700,13 +727,13 @@ function doMega(i){
  toast(p.n+' ร่างพิเศษแล้ว!');sfx('win');saveNow(true);megaUI();
 }
 ZONES.push({r:[1260,300,90,26],n:'🔮 ศูนย์ร่างพิเศษ',f:megaUI,c:'#d6c2ff'});
-function openChest(){
+function openChest(k){
  const r=R();let msg;
  if(r<.7){if(R()<.5){G.coins+=40+(R()*21|0);msg='🪙 เหรียญ'}else{G.bag.basic+=2;msg='แคปซูลธรรมดา x2'}}
  else if(r<.95){if(R()<.5){G.bag.great+=1;msg='แคปซูลซูเปอร์ x1'}else{G.coins+=150;msg='🪙 เหรียญ 150'}}
- else{G.bag.max+=1;const h=1+(R()*HATS.length|0);if(!G.OWN.includes(h))G.OWN.push(h);msg=`แคปซูลพิเศษ x1 และ${HATS[h-1][0]}`}
+ else{G.bag.max+=1;const hp=HATS.map((_,i)=>i+1).filter(i=>!HAT_LOCK.has(i)),h=hp[R()*hp.length|0];if(!G.OWN.includes(h))G.OWN.push(h);msg=`แคปซูลพิเศษ x1 และ${HATS[h-1][0]}`}
  if(R()<.15){G.bag.stone=(G.bag.stone||0)+1;msg+=' + เม็ดร่างพิเศษ 1 เม็ด'}
- CHEST=null;toast('📦 เปิดหีบ! ได้ '+msg);saveNow(true);
+ if(k===2)CHEST2=null;else CHEST=null;toast('📦 เปิดหีบ! ได้ '+msg);saveNow(true);
 }
 // ---------- กล่องเก็บและกระเป๋า ----------
 const BOX_MAX=60;
@@ -732,7 +759,7 @@ function bagUI(){
  `<div class="rw"><span>🔮 เม็ดร่างพิเศษ</span><b>${G.bag.stone||0}</b></div>`+
  `<div class="rw"><span>🪙 เหรียญในกระเป๋า</span><b>${G.coins}</b></div>`+
  `<div class="rw"><span>🏦 เงินฝากธนาคาร</span><b>${G.bank}</b></div>`+
- `<div class="rw"><span>👒 หมวกที่มี</span><b>${G.OWN.length}/${HATS.length+1}</b></div>`+
+ `<div class="rw"><span>👒 หมวกที่มี</span><b>${G.OWN.length}/${HATS.length}</b></div><div class="rw"><span>🍬 ไม้เท้าลูกกวาด</span><b>${G.candy|0}</b></div>`+
  `<br><button onclick="closeModal()">ปิด</button>`);
 }
 function openTeam(){
@@ -884,7 +911,8 @@ function newDay(){
  RAIN=R()<.1;
  CHEST=null;
  if(R()<.1){for(let k=0;k<80;k++){const p=[R()*WW,R()*WH];if(free(p)&&!hit(p[0],p[1])){CHEST={x:p[0],y:p[1]};toast('📦 พบหีบลับแล้วในโลก!');break}}}
- if(R()<.01&&WILD.filter(w=>w.hard).length<2){
+ CHEST2=null;if(R()<.01){for(let k=0;k<80;k++){const dsrt=R()<.5;const p=dsrt?[MINX+30+R()*540,30+R()*(WH-60)]:[30+R()*(WW-60),1720+R()*(WH-1750)];if(!hit(p[0],p[1])){CHEST2={x:p[0],y:p[1]};toast('📦 พบหีบสมบัติในดินแดนใหม่!');break}}}
+  if(R()<.01&&WILD.filter(w=>w.hard).length<2){
   for(let k=0;k<80;k++){const p=[R()*WW,R()*WH];if(free(p)&&!hit(p[0],p[1])){const si=HARD[R()*HARD.length|0],lvl=35+(R()*11|0);WILD.push({si,lvl,x:p[0],y:p[1],vx:0,vy:0,t:0,st:mk(si,1),hard:true});toast('⚠️ วันนี้มีตัวโหดปรากฏในโลก!');break}}
  }
  advDay();superDay();rollTrainers();if(R()<.007&&!WILD.some(w=>SP[w.si].n==='เรเซีย')){
@@ -986,7 +1014,7 @@ function turn(mi){
  iceTick();abTick();const em=pickE(B.e);
  let order=[['p',pm],['e',em]];
  if(spdAb(B.e)>spdAb(B.p))order.reverse();
- for(const[s,m]of order){doAttack(s,m);const c=s==='p'?B.p:B.e;if(abOf(c)==='double'&&R()<DOUBLE_P){say(()=>'⚡ สองจังหวะ! โจมตีซ้ำ',.5);doAttack(s,m)}if(m[0]==='ควบคุม'){const rr=R(),nrep=rr<CTRL_REP2?2:rr<CTRL_REP2+CTRL_REP1?1:0;for(let q=0;q<nrep;q++){say(()=>'🌀 ควบคุม! ใช้ซ้ำอีกครั้ง'+(nrep>1?' ('+(q+1)+'/'+nrep+')':''),.5);doAttack(s,m)}}}
+ for(const[s,m]of order){doAttack(s,m);const c=s==='p'?B.p:B.e;if((abOf(c)==='double'&&R()<DOUBLE_P)||(abOf(c)==='ping'&&R()<.3)){say(()=>abOf(c)==='ping'?'🔔 ปิงเกอร์ได้ตี 2 เทิร์นติดต่อกัน!':'⚡ สองจังหวะ! โจมตีซ้ำ',.5);doAttack(s,m)}if(m[0]==='ควบคุม'){const rr=R(),nrep=rr<CTRL_REP2?2:rr<CTRL_REP2+CTRL_REP1?1:0;for(let q=0;q<nrep;q++){say(()=>'🌀 ควบคุม! ใช้ซ้ำอีกครั้ง'+(nrep>1?' ('+(q+1)+'/'+nrep+')':''),.5);doAttack(s,m)}}}
  say(()=>burnTick(),.7);B.onDone=afterTurn;
 }
 function showFight(){actHTML(B.p.mv.map((m,i)=>{const bl=blockedMv(B.p,m);return `<button ${bl?'disabled':''} onclick="turn(${i})">${m[0]}<small>${bl?blockMsg(m):(MVDESC[m[0]]||m[1]+' · พลัง '+m[2])}</small></button>`}).join('')+`<button onclick="showMain()">ย้อน</button>`)}
@@ -1222,6 +1250,7 @@ function winBattle(){
  if(B.trainer!==undefined){const tier=G.tr[B.trainer]+1;G.coins+=60+G.tr[B.trainer]*40;gain+=tier*100;G.tr[B.trainer]++;G.trDay[B.trainer]=day;const tn=TRN[B.trainer].n;say(()=>`ชนะ ${tn} แล้ว! ได้รับเหรียญพิเศษ`,1.2)}
  if(B.super){G.coins+=4520;gain=Math.round((2000+gain)*1.1);SUPER.left--;if(SUPER.left<=0){SUPER.done=true;SUPER.active=false}say(()=>SUPER.left>0?'👑 ชนะราชันย์ลมหนาว! ท้าได้อีก '+SUPER.left+' ครั้งวันนี้':'👑 ชนะราชันย์ลมหนาว! ได้รับโบนัสใหญ่',1.4)}
  if(B.adv!==undefined){G.coins+=1000;gain=Math.round((1000+gain)*1.1);ADV[B.adv].done=true;say(()=>`🏅 ชนะ ${ADV[B.adv].name}! โบนัส 1,000 เหรียญ`,1.2)}
+ if(B.duel&&G.qa&&G.qd!==day){G.qa=false;G.qd=day;G.coins+=1000;gain+=2100;say(()=>'🔭 เควสสำเร็จ! ได้ 2,100 EXP และ 1,000 เหรียญ',1.4)}
  say(()=>`${p.n} ได้รับ ${gain} EXP`,1);p.exp+=gain;
  while(p.exp>=needExp(p.lvl)&&p.lvl<100){p.exp-=needExp(p.lvl);p.lvl++;sfx('levelup');statsOf(p);p.hp=p.maxHp;evolveCheck(p);const lv=p.lvl;say(()=>`${p.n} เลื่อนเป็น Lv.${lv}!`,1.2)}
  B.onDone=()=>endBattle();
@@ -1346,9 +1375,9 @@ function spawnWild(){
  for(let k=0;k<12;k++){
   const ang=R()*Math.PI*2,dist=260+R()*380;
   const px=P.x+Math.cos(ang)*dist,py=P.y+Math.sin(ang)*dist;
-  if(px<8||py<8||px>WW-8||py>WH-8||hit(px,py))continue;
+  if(px<MINX+8||py<8||px>WW-8||py>WH-8||hit(px,py))continue;
   const forest=inF([px,py]);
-  const si=(inSnowZ([px,py])&&R()<.4)?ICE[Math.floor(R()*ICE.length)]:pickSpecies(forest,[px,py]);
+  const si=(inSnowZ([px,py])&&R()<.4)?ICE[Math.floor(R()*ICE.length)]:(inDesert([px,py])&&R()<.6)?biomePick('desert'):(inJungle([px,py])&&R()<.6)?biomePick('jungle'):pickSpecies(forest,[px,py]);
   if(!wildOK(si,px,py))continue;
   WILD.push({si,lvl:Math.round(cl(avg+(R()<.5?-1:1)*(10+R()*10),2,100)),x:px,y:py,vx:0,vy:0,t:0,st:mk(si,1)});
   return;
@@ -1452,8 +1481,8 @@ function statsUI(){
  const seenN=SP.filter((_,i)=>G.dex.includes(i)).length,capN=SP.filter((_,i)=>G.dex.includes(100+i)).length;
  openModal(`<b>📊 สถิติของ ${P.name}</b><br>`+[
   ['🏆 ชนะทั้งหมดของคุณ',G.wins],['🥇 อันดับในลีดเดอร์บอร์ด',rank?'#'+rank:'-'],
-  ['📖 เจอ / จับได้',seenN+' / '+capN]
- ].map(([a,b])=>`<div class="rw"><span>${a}</span><b>${b}</b></div>`).join('')+`<br><button onclick="closeModal()">ปิด</button>`);
+  ['📖 เจอ / จับได้',seenN+' / '+capN],['📈 วินเรต (ชนะ/แพ้ทุกการต่อสู้)',WRT()]
+ ].map(([a,b])=>`<div class="rw"><span>${a}</span><b>${b}</b></div>`).join('')+IGNUI()+`<br><button onclick="closeModal()">ปิด</button>`);
 }
 const _saveNowB=saveNow;saveNow=function(q){_saveNowB(q);lbSave();saveEx()};
 const _loadB3=load;load=function(){const r=_loadB3();try{EXPL=JSON.parse(localStorage.getItem(EXK))||{}}catch(e){EXPL={}}return r};
@@ -1499,10 +1528,15 @@ function setNC(k){P.look.nc=k;saveNow(true);wardrobeUI()}
 
 
 // ===== ระบบแลกเปลี่ยนสัตว์ประหลาด: เข้าใกล้ผู้เล่นจะมีป๊อปอัป เลือกได้สูงสุด 8 ตัว ทั้งคู่ต้องยืนยัน =====
-let TR=null;const TRADE_SEEN=new Set();
+let TR=null;
 const trSer=q=>({si:q.si,lvl:q.lvl,exp:q.exp,hp:q.hp,mega:!!q.mega,ball:q.ball||null});
 const trDeser=o=>{const m=mk(o.si,o.lvl);m.exp=o.exp||0;m.ball=o.ball||undefined;if(o.mega){m.mega=true;statsOf(m);m.n=SP[m.si].n+' ★'}m.hp=Math.min(o.hp,m.maxHp);return m};
+const TRI=[['stone','🔮 เม็ดร่างพิเศษ'],['basic','แคปซูลธรรมดา'],['great','แคปซูลซูเปอร์'],['max','แคปซูลพิเศษ']];
+const cl0=(v,mx)=>Math.max(0,Math.min(mx,Math.floor(+v)||0));
+function trKill(){if(TR){if(TR.cd)clearInterval(TR.cd);clearTimeout(TR.finT);TR.cd=null}}
+function trStop(){trKill();TR.left=0;TR.fin=false;TR.theirFin=false}
 function trFits(){
+ if(TR.coins>G.coins||TRI.some(([k])=>TR.bag[k]>(G.bag[k]||0)))return false;
  const outP=TR.mine.filter(q=>G.party.includes(q)).length,outB=TR.mine.filter(q=>G.box.includes(q)).length;
  if(outP+outB!==TR.mine.length)return false;
  const partyAfter=G.party.length-outP,boxAfter=G.box.length-outB,inc=TR.theirs.length;
@@ -1510,65 +1544,86 @@ function trFits(){
  return partyAfter+toParty>=1&&boxAfter+toBox<=BOX_MAX;
 }
 function openTrade(id){
- TR={with:id,name:RP[id]?RP[id].name:'ผู้เล่น',mine:[],theirs:[],myVer:0,theirVer:0,myOK:false,theirOK:false};
+ TR={with:id,name:RP[id]?RP[id].name:'ผู้เล่น',mine:[],theirs:[],coins:0,bag:{stone:0,basic:0,great:0,max:0},tCoins:0,tBag:{},myVer:0,theirVer:0,myOK:false,theirOK:false,fin:false,theirFin:false,left:0,cd:null};
  renderTrade();
 }
 function renderTrade(){
  if(!TR)return;
  const list=(loc,arr)=>arr.map((q,i)=>{const sel=TR.mine.includes(q);return `<div class="rw"><span>${sel?'✅ ':''}${q.n} Lv.${q.lvl}</span><button onclick="tradePick('${loc}',${i})">${sel?'เอาออก':'เลือก'}</button></div>`}).join('');
- const theirs=TR.theirs.map(o=>`${SP[o.si].n}${o.mega?' ★':''} Lv.${o.lvl}`).join(' · ')||'ยังไม่มี';
- const st=TR.myOK&&TR.theirOK?'✅ ยืนยันทั้งคู่แล้ว':TR.myOK?'⏳ คุณยืนยันแล้ว รอ '+TR.name+' ยืนยัน':TR.theirOK?'⭐ '+TR.name+' ยืนยันแล้ว รอคุณยืนยัน':'เลือกตัวที่จะให้ (สูงสุด 8 ตัว)';
- openModal(`<b>🔄 แลกเปลี่ยนกับ ${TR.name}</b><br><small>${st}</small><br><b>ตัวที่คุณให้ (${TR.mine.length}/8)</b>`+
+ const inp=(k,lab,have,val)=>`<div class="rw"><span>${lab} <small>(มี ${have})</small></span><input type="number" min="0" max="${have}" value="${val}" style="width:80px" onchange="trSet('${k}',this.value)"></div>`;
+ const tb=TRI.filter(([k])=>(TR.tBag[k]|0)>0).map(([k,n])=>`${n} ×${TR.tBag[k]|0}`);
+ if(TR.tCoins>0)tb.unshift('🪙 '+TR.tCoins);
+ const theirs=TR.theirs.map(o=>`${SP[o.si]?SP[o.si].n:'?'}${o.mega?' ★':''} Lv.${o.lvl|0}`).concat(tb).join(' · ')||'ยังไม่มี';
+ const st=TR.left>0?`⏳ ยืนยันทั้งคู่แล้ว จะแลกใน ${TR.left} วินาที (แก้รายการหรือยกเลิกได้ก่อนหมดเวลา)`:TR.myOK?'⏳ คุณยืนยันแล้ว รอ '+TR.name+' ยืนยัน':TR.theirOK?'⭐ '+TR.name+' ยืนยันแล้ว รอคุณยืนยัน':'เลือกสัตว์ (สูงสุด 8 ตัว) เหรียญ และไอเทมที่จะให้';
+ openModal(`<b>🔄 แลกเปลี่ยนกับ ${TR.name}</b><br><small>${st}</small><br><b>สัตว์ที่คุณให้ (${TR.mine.length}/8)</b>`+
   (G.party.length?'<br><small>ทีม</small>'+list('p',G.party):'')+(G.box.length?'<br><small>กล่อง</small>'+list('b',G.box):'')+
-  `<br><b>${TR.name} จะให้:</b> <small>${theirs}</small><br><button onclick="tradeConfirm()" ${TR.myOK?'disabled':''}>✔ ยืนยัน</button><button onclick="cancelTrade(true)">✖ ยกเลิก</button>`);
+  '<br><b>เหรียญและไอเทมที่คุณให้</b>'+inp('coins','🪙 เหรียญ',G.coins,TR.coins)+TRI.map(([k,n])=>inp(k,n,G.bag[k]||0,TR.bag[k])).join('')+
+  `<br><b>${TR.name} จะให้:</b> <small>${theirs}</small><br><button onclick="tradeConfirm()" ${TR.myOK?'disabled':''}>✔ ยืนยัน</button><button onclick="cancelTrade(true)" ${TR.fin?'disabled':''}>✖ ยกเลิก</button>`);
 }
+function trSend(){TR.myOK=false;TR.theirOK=false;trStop();TR.myVer++;netSend({type:'trade_offer',to:TR.with,ver:TR.myVer,items:TR.mine.map(trSer),coins:TR.coins,bag:TR.bag});renderTrade()}
+function trSet(k,v){if(!TR)return;if(k==='coins')TR.coins=cl0(v,G.coins);else TR.bag[k]=cl0(v,G.bag[k]||0);trSend()}
 function tradePick(loc,i){
  if(!TR)return;const q=(loc==='p'?G.party:G.box)[i];if(!q)return;
  const k=TR.mine.indexOf(q);
  if(k>=0)TR.mine.splice(k,1);else{if(TR.mine.length>=8)return toast('เลือกได้สูงสุด 8 ตัว');TR.mine.push(q)}
- TR.myOK=false;TR.myVer++;
- netSend({type:'trade_offer',to:TR.with,ver:TR.myVer,items:TR.mine.map(trSer)});
- renderTrade();
+ trSend();
 }
 function tradeConfirm(){
  if(!TR)return;
- if(!trFits())return toast('ทีมหรือกล่องไม่พอ หรือรายการที่เลือกเปลี่ยนไปแล้ว');
- TR.myOK=true;netSend({type:'trade_ok',to:TR.with,ver:TR.myVer});
- if(TR.theirOK)tradeExec();else renderTrade();
+ if(!trFits())return toast('ของไม่พอ ทีมหรือกล่องไม่พอ หรือรายการเปลี่ยนไปแล้ว');
+ TR.myOK=true;netSend({type:'trade_ok',to:TR.with,ver:TR.myVer,seen:TR.theirVer});
+ tradeBoth();
+}
+function tradeBoth(){ // ยืนยันทั้งคู่ → รอ 5 วินาทีก่อนแลกจริง
+ if(TR.myOK&&TR.theirOK&&!TR.cd){
+  TR.left=5;
+  TR.cd=setInterval(()=>{if(!TR)return;TR.left--;if(TR.left<=0){clearInterval(TR.cd);TR.cd=null;tradeFinish()}else renderTrade()},1000);
+ }
+ renderTrade();
+}
+function tradeFinish(){ // ทั้งสองฝั่งส่ง fin ถึงกันก่อนจึงแลกจริง กันกรณีฝั่งหนึ่งยกเลิกกลางทาง
+ if(!TR||!(TR.myOK&&TR.theirOK))return;
+ if(!trFits()){cancelTrade(true);return}
+ TR.fin=true;netSend({type:'trade_fin',to:TR.with,ver:TR.myVer});renderTrade();
+ if(TR.theirFin)tradeExec();else TR.finT=setTimeout(()=>{if(TR&&TR.fin)cancelTrade(true)},10000);
 }
 function tradeExec(){
  if(!TR)return;
- const incoming=TR.theirs.map(trDeser);
+ if(!trFits()){cancelTrade(true);return}
+ const incoming=TR.theirs.slice(0,8).filter(o=>o&&SP[o.si|0]&&(o.lvl|0)>=1&&(o.lvl|0)<=100).map(trDeser);
  const pRem=[],bRem=[];
  TR.mine.forEach(q=>{const i=G.party.indexOf(q);if(i>=0)pRem.push(i);else{const j=G.box.indexOf(q);if(j>=0)bRem.push(j)}});
  pRem.sort((a,b)=>b-a).forEach(i=>{G.party.splice(i,1);G.follow=G.follow.filter(k=>k!==i).map(k=>k>i?k-1:k)});
  bRem.sort((a,b)=>b-a).forEach(j=>G.box.splice(j,1));
  incoming.forEach(m=>{if(G.party.length<6&&!hasSi(G.party,m.si))G.party.push(m);else G.box.push(m)});
- const nm=TR.name;TR=null;closeModal();
+ G.coins+=cl0(TR.tCoins,1e9)-TR.coins;
+ TRI.forEach(([k])=>{G.bag[k]=(G.bag[k]||0)+cl0(TR.tBag[k],9999)-TR.bag[k]});
+ const nm=TR.name;trKill();TR=null;closeModal();
  toast('🔄 แลกเปลี่ยนกับ '+nm+' สำเร็จ!');saveNow(true);
 }
 function cancelTrade(notify){
  if(!TR)return;
  if(notify)netSend({type:'trade_cancel',to:TR.with});
- TR=null;closeModal();toast('ยกเลิกการแลกเปลี่ยนแล้ว');
+ trKill();TR=null;closeModal();toast('ยกเลิกการแลกเปลี่ยนแล้ว');
 }
-function askTrade(id){netSend({type:'trade_req',to:id,name:P.name});closeModal();toast('ส่งคำขอแลกเปลี่ยนแล้ว รอการตอบรับ')}
+function askTrade(id){if(!reqCool('trade'))return;REQCD.trade=Date.now()+30000;netSend({type:'trade_req',to:id,name:P.name});closeModal();toast('ส่งคำขอแลกเปลี่ยนแล้ว รอการตอบรับ')}
 function acceptTrade(id){netSend({type:'trade_acc',to:id});closeModal();openTrade(id)}
 function declineTrade(id){netSend({type:'trade_no',to:id});closeModal()}
 function handleTrade(m){
  if(m.type==='trade_req'){
   if(TR||mode!=='field')return netSend({type:'trade_no',to:m.id});
-  openModal(`<b>🔄 ${m.name} อยากแลกเปลี่ยนกับคุณ</b><br><small>เลือกได้สูงสุด 8 ตัว และทั้งคู่ต้องยืนยัน</small><br><button onclick="acceptTrade('${m.id}')">รับ</button><button onclick="declineTrade('${m.id}')">ปฏิเสธ</button>`);
+  openModal(`<b>🔄 ${m.name} อยากแลกเปลี่ยนกับคุณ</b><br><small>แลกสัตว์ เหรียญ เม็ดพิเศษ และแคปซูลได้ ทั้งคู่ต้องยืนยัน แล้วรอ 5 วินาที</small><br><button onclick="acceptTrade('${m.id}')">รับ</button><button onclick="declineTrade('${m.id}')">ปฏิเสธ</button><button onclick="ignoreP('${m.name}')">🚫 ไม่สนใจ</button>`);
   return;
  }
  if(m.type==='trade_acc'){if(!TR)openTrade(m.id);return}
  if(m.type==='trade_no'){toast('อีกฝ่ายปฏิเสธการแลกเปลี่ยน');return}
  if(!TR||TR.with!==m.id)return;
- if(m.type==='trade_offer'){TR.theirs=m.items;TR.theirVer=m.ver;TR.theirOK=false;renderTrade();return}
- if(m.type==='trade_ok'){if(m.ver!==TR.theirVer)return;TR.theirOK=true;if(TR.myOK)tradeExec();else renderTrade();return}
- if(m.type==='trade_cancel'){TR=null;closeModal();toast('อีกฝ่ายยกเลิกการแลกเปลี่ยน');return}
+ if(m.type==='trade_offer'){TR.theirs=Array.isArray(m.items)?m.items:[];TR.tCoins=m.coins|0;TR.tBag=m.bag||{};TR.theirVer=m.ver;TR.theirOK=false;TR.myOK=false;trStop();renderTrade();return}
+ if(m.type==='trade_ok'){if(m.ver!==TR.theirVer||m.seen!==TR.myVer)return;TR.theirOK=true;tradeBoth();return}
+ if(m.type==='trade_fin'){if(m.ver!==TR.theirVer)return;TR.theirFin=true;if(TR.fin)tradeExec();return}
+ if(m.type==='trade_cancel'){trKill();TR=null;closeModal();toast('อีกฝ่ายยกเลิกการแลกเปลี่ยน');return}
 }
-['trade_req','trade_acc','trade_no','trade_offer','trade_ok','trade_cancel'].forEach(t=>NH[t]=handleTrade);
+['trade_req','trade_acc','trade_no','trade_offer','trade_ok','trade_fin','trade_cancel'].forEach(t=>NH[t]=handleTrade);
 // ยกเลิกอัตโนมัติถ้าอีกฝ่ายเดินหนี หรือเข้าสู้
 setInterval(()=>{
  if(!TR)return;const r=RP[TR.with];
@@ -1582,7 +1637,7 @@ act=function(){
  _actTrade();
 };
 // เพิ่มปุ่มแลกเปลี่ยนในหน้าผู้เล่น
-function openSocial(id,r){openModal(`<b>👥 ${r.name}</b><br><small>${r.lead?'ตัวหลักของเขา Lv.'+r.lead.lvl:'ยังไม่มีสัตว์ประหลาด'}</small><br><button onclick="askDuel('${id}')">⚔️ ชวนต่อสู้</button><button onclick="askPay('${id}')">💸 โอนเงิน</button><button onclick="askTrade('${id}')">🔄 แลกเปลี่ยน</button><br><button onclick="closeModal()">ปิด</button>`)}
+function openSocial(id,r){openModal(`<b>👥 ${r.name}</b><br><small>${r.lead?'ตัวหลักของเขา Lv.'+r.lead.lvl:'ยังไม่มีสัตว์ประหลาด'}</small><br><button onclick="askDuel('${id}')">⚔️ ชวนต่อสู้</button><button onclick="askPay('${id}')">💸 โอนเงิน</button><button onclick="askTrade('${id}')">🔄 แลกเปลี่ยน</button><button onclick="ignoreP('${r.name}')">🚫 ไม่สนใจ</button><br><button onclick="closeModal()">ปิด</button>`)}
 
 
 // ===== โมเดลใหม่ของตัวเก่ง + เอฟเฟคตอนเป็นร่างพิเศษ =====
@@ -1668,7 +1723,7 @@ function gSim(a,b,first,maxT,am,bm){
   for(let t=0;t<maxT;t++){
    if(a.hp<=0||b.hp<=0)break;
    GEN_FORCE=(t===0&&first)?{m:a,mv:first}:null;
-   const pm=(t===0&&GEN_PEEK&&GEN_PM&&b.mv.includes(GEN_PM))?GEN_PM:gPolicy(b,a);
+   const pm=(t===0&&(GEN_PEEK||GEN_PEEK_ON)&&REAL_PM&&b.mv.includes(REAL_PM))?REAL_PM:gPolicy(b,a);
    const mi=b.mv.indexOf(pm);
    B.phase='input';turn(mi<0?0:mi);
    let g=0;while(Q.length&&g++<400){const q=Q.shift();try{q.f&&q.f()}catch(e){}}
@@ -2151,11 +2206,11 @@ function mapUI(){
  MAPZ.length=0;const seen=new Set();
  ZONES.forEach(z=>{if(!seen.has(z.n)){seen.add(z.n);MAPZ.push(z)}});
  const dots=MAPZ.map((z,i)=>{const [cx,cy]=zoneCenter(z);
-   return `<button onclick="navToIdx(${i})" style="position:absolute;left:${(cx/WW*100).toFixed(2)}%;top:${(cy/WH*100).toFixed(2)}%;transform:translate(-50%,-50%);padding:1px 4px;font-size:9px;box-shadow:none;border-width:1px;background:var(--pn);white-space:nowrap" title="${z.n}">●</button>`}).join('');
+   return `<button onclick="navToIdx(${i})" style="position:absolute;left:${((cx-MINX)/(WW-MINX)*100).toFixed(2)}%;top:${(cy/WH*100).toFixed(2)}%;transform:translate(-50%,-50%);padding:1px 4px;font-size:9px;box-shadow:none;border-width:1px;background:var(--pn);white-space:nowrap" title="${z.n}">●</button>`}).join('');
  const list=MAPZ.map((z,i)=>`<button onclick="navToIdx(${i})">${z.n}</button>`).join('');
- const pl=`<div style="position:absolute;left:${(P.x/WW*100).toFixed(2)}%;top:${(P.y/WH*100).toFixed(2)}%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:#e03131;border:1px solid #fff"></div>`;
+ const pl=`<div style="position:absolute;left:${((P.x-MINX)/(WW-MINX)*100).toFixed(2)}%;top:${(P.y/WH*100).toFixed(2)}%;transform:translate(-50%,-50%);width:6px;height:6px;border-radius:50%;background:#e03131;border:1px solid #fff"></div>`;
  openModal(`<b>🗺️ แผนที่</b><br><small>แตะจุดหรือชื่อสถานที่เพื่อให้ไปหา · จุดแดงคือตำแหน่งของคุณ</small>`+
-  `<div style="position:relative;width:100%;aspect-ratio:${WW}/${WH};background:#cfe9d3;border:2px solid var(--bd);border-radius:10px;margin:6px 0">${dots}${pl}</div>`+
+  `<div style="position:relative;width:100%;aspect-ratio:${WW-MINX}/${WH};background:#cfe9d3;border:2px solid var(--bd);border-radius:10px;margin:6px 0">${dots}${pl}</div>`+
   `<div style="display:flex;flex-wrap:wrap;gap:4px">${list}</div><br><button onclick="closeModal()">ปิด</button>`);
 }
 function navToIdx(i){const z=MAPZ[i];if(z)navTo(z)}
@@ -2310,9 +2365,588 @@ pickSpecies=function(forest,p){
  return _pickSp13(forest,p);
 };
 
+// ===================================================================
+// ===== อัปเดต: ทะเลทรายไม่โล่ง · เทรนเนอร์ระดับ 5 ใหม่ · สัตว์ใหม่ 8 ตัว =====
+// ===================================================================
+
+// ---------- 1) ทะเลทราย: พีระมิด + กระบองเพชร + เนินทราย ----------
+const PYR=[[-520,260,130,80],[-330,880,150,90],[-500,1480,120,75],[-200,1700,90,56]]; // [x,y,กว้าง,ลึก] (ฐาน = y+ลึก)
+const QN=[-150,520]; // ตำแหน่ง NPC เควส
+const CACT=[];
+{let q=4242;const r=()=>(q=(q*16807)%2147483647)/2147483647;
+ for(let i=0;i<300&&CACT.length<95;i++){
+  const a=MINX+24+r()*(-MINX-48),b=40+r()*(WH-80);
+  if(PYR.some(p=>a>p[0]-26&&a<p[0]+p[2]+26&&b>p[1]+p[3]-p[2]*.62-14&&b<p[1]+p[3]+28))continue;
+  if(CACT.some(c=>Math.hypot(c[0]-a,c[1]-b)<36)||Math.hypot(a-QN[0],b-QN[1])<55)continue;
+  CACT.push([a,b,r()<.3?1:0,r()<.3?1:0]);
+ }}
+PYR.forEach(p=>{
+ SOL.push([p[0]+6,p[1]+p[3]-24,p[2]-12,24]);
+ OUTDOOR.push({r:[p[0],p[1],p[2],p[3]],draw(){
+  const [px,py,w,h]=this.r,bot=py+h,H=Math.round(w*.62),cxp=px+w/2;
+  if(px>camX+VW+10||px+w<camX-10||bot-H>camY+VH+10||bot+10<camY)return;
+  box('rgba(0,0,0,.18)',px-4,bot-4,w+14,8);
+  for(let k=0;k<H;k+=2){const ww=Math.round(w*(1-k/H));if(ww<2)break;
+   box((k/2|0)%4===3?'#d9b45f':'#ecc977',cxp-ww/2,bot-k-2,ww/2,2);
+   box((k/2|0)%4===3?'#b8923f':'#cfa552',cxp,bot-k-2,ww/2,2)}
+  box('#7a5a22',cxp-6,bot-14,12,14);box('#2b1d0a',cxp-4,bot-12,8,12);
+  box('#fff3b0',cxp-1,bot-H-3,2,3);
+ }});
+});
+CACT.forEach(([a,b,big,fl])=>{
+ SOL.push([a-5,b-6,10,6]);
+ OUTDOOR.push({r:[a-6,b-1,12,1],draw(){
+  if(a<camX-14||a>camX+VW+14||b<camY-8||b>camY+VH+40)return;
+  const hh=big?24:15;
+  box('rgba(0,0,0,.15)',a-7,b-2,14,3);
+  box('#2f8f4a',a-3,b-hh,6,hh);box('#4fb468',a-2,b-hh,2,hh);
+  box('#2f8f4a',a-9,b-hh*.62,3,7);box('#2f8f4a',a-9,b-hh*.62+4,6,3);
+  box('#2f8f4a',a+6,b-hh*.45,3,7);box('#2f8f4a',a+3,b-hh*.45+4,6,3);
+  if(big){box('#2f8f4a',a-9,b-hh*.62-5,3,5)}
+  box('#1f5f31',a-3,b-hh+3,1,1);box('#1f5f31',a+2,b-hh+9,1,1);
+  if(fl){box('#ff6fa5',a-2,b-hh-3,4,3);box('#ffe066',a-1,b-hh-2,2,1)}
+ }});
+});
+{const _gDes=ground;
+ ground=function(cx,cy){
+  _gDes(cx,cy);
+  if(cx>2)return; // มองไม่เห็นทะเลทราย
+  for(let i=0;i<14;i++){const a=MINX+30+(i*97)%520,b=(i*211)%WH+20;
+   if(a>cx-90&&a<cx+VW+10&&b>cy-40&&b<cy+VH+20){box('#ecc98f',a,b,70,12);box('#f5d9a3',a+8,b-4,48,6)}}
+  for(let i=0;i<160;i++){const a=MINX+(i*149)%598,b=(i*89)%WH;
+   if(a<cx-6||a>cx+VW||b<cy-6||b>cy+VH)continue;
+   if(i%5===0){box('#a07850',a,b,4,3);box('#c49a6c',a,b,3,1)}
+   else box('#e2bb7e',a,b,7,1)}
+ }}
+
+// ---------- 2) สัตว์ใหม่ 8 ตัว ----------
+const N8_I=SP.length;
+const N8=[
+ {n:'ปิงเกอร์',th:'ไฟฟ้า',b:[70,92,66,112],sh:['#ffe066','#38bdf8','bolt'],mv:[['ปิงช็อต','ไฟฟ้า',45,100],['ปิงกระแทก','ปกติ',55,100],['ปิงสายฟ้า','ไฟฟ้า',75,90]],ab:'ping'},
+ {n:'มารีน',th:'น้ำ',b:[95,98,85,70],sh:['#0ea5e9','#e0f2fe','seahorse'],mv:[['ฮีลมารีน','น้ำ',0,100],['คลื่นยักษ์มารีน','น้ำ',95,90],['สึนามิมหาสมุทร','น้ำ',115,85]]},
+ {n:'มังกรแห่งแสง',th:'มังกร',b:[95,118,92,90],sh:['#fff3b0','#fde047','dragon'],mv:[['ลำแสงมังกร','มังกร',85,95],['แสงศักดิ์สิทธิ์','ปกติ',75,100],['ลำแสงทำลายล้าง','มังกร',105,88]]},
+ {n:'มังกรดำ',th:'มังกร',b:[88,92,84,86],sh:['#1f1f2e','#a855f7','dragon'],mv:[['กรงเล็บมืด','เงา',60,95],['พ่นไฟดำ','มังกร',70,95],['หางมังกรดำ','ปกติ',55,100]],crit:{p:.8,m:1.2}},
+ {n:'มังกรใหญ่',th:'มังกร',b:[118,110,108,66],sh:['#b91c1c','#fbbf24','dragon'],mv:[['เกล็ดมังกร','มังกร',0,100],['ปราการมังกร','มังกร',40,100],['ทลายฟ้าดิน','มังกร',130,85]],ab:'gdragon'},
+ {n:'สุริยา',th:'ไฟ',b:[100,88,112,72],sh:['#ff9f1c','#fff3b0','phoenix'],mv:[['แสงสุริยัน','ไฟ',70,95],['เปลวตะวัน','ไฟ',55,100],['ไฟสุริยา','ไฟ',80,90]],ab:'surya'},
+ {n:'มาเตโอ',th:'ปกติ',b:[80,115,70,95],sh:['#7c3aed','#fde68a','star'],mv:[['ดาวตกมาเตโอ','ปกติ',85,90]],ab:'mateo'},
+ {n:'ลีโอ',th:'ต่อสู้',b:[105,110,92,80],sh:['#f59e0b','#7c2d12','lionmane'],mv:[['กรงเล็บสิงห์','ต่อสู้',70,95],['คำรามราชสีห์','ปกติ',55,100],['เขี้ยวสิงห์','ปกติ',85,90]],ab:'leo'}
+];
+N8.forEach(s=>s.rare8=true);
+SP.push(...N8);
+AB.ping=['ปิงปิง','โอกาส 30% ได้ตี 2 เทิร์นติดต่อกัน'];
+AB.gdragon=['เกล็ดผนึก','สกิล 1-2 กันดาเมจ 80% นาน 4 ครั้ง · ตีสกิล 3 แล้วครั้งถัดไปคริ 100% ×1.2'];
+AB.surya=['ม่านสุริยัน','กันดาเมจจากร่างพิเศษ 60% · แสงสุริยันลดดาเมจ 20% นาน 1 เทิร์น'];
+AB.mateo=['ดาวตกต่อเนื่อง','สกิลมีโอกาส 70% ใช้ซ้ำ ต่อเนื่องได้เรื่อยๆ ถ้าโดน'];
+AB.leo=['ราชสีห์อมตะ','อมตะ 4 เทิร์นแรก (HP ไม่ต่ำกว่า 1)'];
+Object.assign(SPM,{'ฮีลมารีน':1,'เกล็ดมังกร':1});
+MVLIM['ฮีลมารีน']={once:1};MVLIM['ดาวตกมาเตโอ']={max:99999};
+Object.assign(MVDESC,{'ฮีลมารีน':'ฟื้นฟู HP 70% · ครั้งเดียว','เกล็ดมังกร':'กันดาเมจ 80% นาน 4 ครั้ง','ปราการมังกร':'ตีเบา + กันดาเมจ 80% นาน 4 ครั้ง','ทลายฟ้าดิน':'ตีแรงมาก · ครั้งถัดไปคริ 100% ×1.2','แสงสุริยัน':'ตีกลางๆ + ลดดาเมจ 20% นาน 1 เทิร์น','ดาวตกมาเตโอ':'ตีแรงมาก · 70% ใช้ซ้ำต่อเนื่อง'});
+
+// ฮีลมารีน / เกล็ดมังกร
+{const _sp=spMove;
+ spMove=function(a,d,mv){
+  if(mv[0]==='ฮีลมารีน'){
+   if(R()*100>mv[3])return'แต่พลาด!';
+   const s=abS(a);s.once=s.once||{};s.once[mv[0]]=1;
+   const b0=a.hp;a.hp=Math.min(a.maxHp,a.hp+Math.ceil(a.maxHp*.7));
+   return`💧 ${a.n} ฟื้นฟู HP 70%! (+${a.hp-b0})`}
+  if(mv[0]==='เกล็ดมังกร'){abS(a).g=4;return`🐉 ${a.n} ตั้งเกล็ดมังกร! กันดาเมจ 80% นาน 4 ครั้ง`}
+  return _sp(a,d,mv)};}
+
+// คริของมังกรใหญ่หลังใช้สกิล 3
+{const _calc=calc;
+ calc=function(a,d,m){
+  const r=_calc(a,d,m);if(r.miss)return r;
+  if(abOf(a)==='gdragon'){const s=abS(a);
+   if(s.nc){s.nc=0;if(!r.crit){r.dmg=Math.floor(r.dmg*1.2);r.crit=true}}
+   if(m[0]==='ทลายฟ้าดิน')s.nc=1}
+  return r};}
+
+// ป้องกัน: เกล็ดมังกร / สุริยา / ลีโออมตะ
+{const _pre=abPre;
+ abPre=function(att,def,r){
+  if(r.dmg>0){
+   r.abm=r.abm||'';const D=abOf(def),sD=abS(def);
+   if(D==='surya'){
+    if(att.mega){r.dmg=Math.max(1,Math.floor(r.dmg*.4));r.abm+=' · ☀️ กันร่างพิเศษ 60%'}
+    if(sD.wu!=null&&sD.t-sD.wu<=1){r.dmg=Math.max(1,Math.floor(r.dmg*.8));r.abm+=' · ☀️ ลดดาเมจ 20%'}}
+   if(sD.g>0){sD.g--;r.dmg=Math.max(1,Math.floor(r.dmg*.2));r.abm+=' · 🛡️ กัน 80% (เหลือ '+sD.g+' ครั้ง)'}
+  }
+  _pre(att,def,r);
+  if(r.dmg>0&&abOf(def)==='leo'&&abS(def).t<=4&&r.dmg>=def.hp){r.dmg=Math.max(0,def.hp-1);r.abm=(r.abm||'')+' · ♾️ อมตะ! (เทิร์นที่ '+abS(def).t+'/4)'}
+ };}
+
+// มาเตโอ: ใช้ซ้ำต่อเนื่อง 70% (ถ้าโดน) · ปราการมังกร/แสงสุริยันให้โล่หลังโจมตี
+function chainMateo(side,mv){
+ let n=0;while(R()<.7&&n<8)n++;
+ const st={ok:true,killed:false};
+ for(let k=1;k<=n;k++)say(()=>{
+  const a=side==='p'?B.p:B.e,d=side==='p'?B.e:B.p;
+  if(!st.ok||a.hp<=0||d.hp<=0){st.ok=false;return null}
+  const r=calc(a,d,mv);if(r.miss){st.ok=false;return'🔁 ใช้ซ้ำแต่พลาด!'}
+  abPre(a,d,r);d.hp=Math.max(0,d.hp-r.dmg);abHit(a,d,r);
+  A.flash=side==='p'?'e':'p';A.ft=.35;A.sh=.3;sfx('hit');
+  if(d.hp<=0){st.ok=false;st.killed=true}
+  return`🔁 ${a.n} ใช้ ${mv[0]} ซ้ำ (${k})! `+(r.crit?'คริติคอล! ':'')+`ได้รับ ${r.dmg} ดาเมจ`+(r.eff>1?' · ได้ผลดีมาก':r.eff<1?' · ได้ผลน้อย':'')+(r.abm||'')},.8);
+ if(n)say(()=>{const d=side==='p'?B.e:B.p;return st.killed?`${d.n} หมดสภาพ!`:null},.7);
+}
+{const _da=doAttack;
+ doAttack=function(side,mv){
+  _da(side,mv);
+  const at0=side==='p'?B.p:B.e,nm=mv[0];
+  if(nm==='ปราการมังกร')say(()=>{const a=side==='p'?B.p:B.e;if(!a||a.hp<=0)return null;abS(a).g=4;return`🛡️ ${a.n} กันดาเมจ 80% นาน 4 ครั้ง!`},.6);
+  if(nm==='แสงสุริยัน')say(()=>{const a=side==='p'?B.p:B.e;if(!a||a.hp<=0)return null;const s=abS(a);s.wu=s.t;return`☀️ ${a.n} ลดดาเมจที่ได้รับ 20% นาน 1 เทิร์น`},.6);
+  if(at0&&abOf(at0)==='mateo')chainMateo(side,mv);
+ };}
+
+// ฮีลมารีนฝั่งศัตรู: ใช้เมื่อ HP < 40%
+{const _pk=pickE;
+ pickE=function(m){
+  if(!SIMD){const h=m.mv.find(v=>v[0]==='ฮีลมารีน');if(h&&!blockedMv(m,h)&&m.hp<m.maxHp*.4){useMv(m,h);return h}}
+  return _pk(m)};}
+
+// การเกิดในป่า/ทุ่ง/ทะเลทราย: หายาก (~4% ของการเกิดสัตว์ป่า)
+const N8_W=[1,1,.5,.8,.4,.8,.5,.4];
+{const _ps=pickSpecies;
+ pickSpecies=function(forest,p){
+  if(R()<.04){const tot=N8_W.reduce((x,y)=>x+y,0);let r=R()*tot;for(let k=0;k<N8.length;k++){r-=N8_W[k];if(r<0)return N8_I+k}}
+  return _ps(forest,p)};}
+
+// ---------- 3) ผู้ท้าชิงระดับ 5 ใหม่ (3-4 คน/วัน) + 50% เล่นเก่งมาก ----------
+const T5=[],T5_COINS=300,T5_EXP=500;
+const T5_NAMES=['แชมป์ฟ้าใส','มาสเตอร์ไผ่','เจ้าแห่งทราย','นักสู้ราตรี','พญาเสือดาว','ปรมาจารย์สายลม','ราชินีสายฟ้า','ผู้พิชิตขุนเขา','ซามูไรพิกเซล','จอมยุทธ์เมฆา','เทพีแห่งธารา','อัศวินสุริยัน'];
+function t5Day(){
+ T5.length=0;const n=3+(R()<.5?1:0),pool=[...T5_NAMES].sort(()=>R()-.5);
+ for(let j=0;j<n;j++){
+  let X=600,Y=900;
+  for(let t=0;t<100;t++){const q=[MINX+40+R()*(WW-MINX-80),30+R()*(WH-60)];if(free(q)&&!hit(q[0],q[1])){X=q[0];Y=q[1];break}}
+  T5.push({i:j,x:X,y:Y,vx:0,vy:0,tt:0,d:0,w:0,done:false,name:pool[j],look:{bt:j%3,sk:j%4,sh:(j*3+1)%8,pa:(j+2)%6,ha:(j*2+1)%6,hat:[4,7,3,6][j%4]}});
+ }
+ toast(`🎖️ วันนี้มีเทรนเนอร์ระดับ 5 ใหม่ ${n} คนในโลก!`);
+}
+{const _nd=newDay;newDay=function(){_nd();t5Day()};}
+{const _ut=updTrainers;
+ updTrainers=function(dt){
+  _ut(dt);
+  for(const t of T5){if(t.done)continue;
+   t.tt-=dt;
+   if(t.tt<=0){t.tt=.8+R()*2.2;const a=Math.floor(R()*5);t.vx=[1,-1,0,0,0][a];t.vy=[0,0,1,-1,0][a]}
+   if(t.vx||t.vy)mv(t,t.vx*.3*dt*60,t.vy*.3*dt*60);else t.w=0}};}
+function openT5(i){
+ const a=T5[i];if(!a)return;
+ if(a.done)return toast(a.name+' พักแล้ว พรุ่งนี้มาสู้ใหม่นะ');
+ openModal(`<b>🎖️ ${a.name}</b> · ระดับ 5/5<br><small>ทีม 3 ตัว · Lv. ${TIERS[4][0]}-${TIERS[4][1]} (โหดมาก) · ชนะรับ ${T5_COINS} เหรียญ + ${T5_EXP} EXP</small><br><button onclick="startT5(${i})">⚔️ ท้าสู้</button><button onclick="closeModal()">ไว้ก่อน</button>`);
+}
+// 50%: เทรนเนอร์ระดับ 5 เล่นเก่งมาก (จำลองล่วงหน้าหลายเทิร์น รู้ทุกสกิลของเรา และรู้ท่าที่เราเลือกในเทิร์นนั้น)
+function t5Smart(b){
+ if(R()>=.5)return;
+ const all=[b.e,...b.foes];all.forEach(m=>{m.genius=true;m.smart=true});
+ b.peek=true;b.genius=true;
+ const sc=all.map(f=>gWinRate(f,b.p,4)),k=sc.indexOf(Math.max(...sc));
+ const lead=all.splice(k,1)[0];b.e=lead;b.foes=all;
+ say(()=>'👁️ สายตามั่นใจ... เหมือนอ่านทุกท่าของคุณออก!',1.2);
+}
+function startT5(i){
+ closeModal();const a=T5[i];if(!a)return;
+ const alive=G.party.find(p=>p.hp>0);
+ if(!alive)return toast('ทีมหมดแรง ไปพักที่เตียงก่อน');
+ const foes=trainerTeam(5);foes.forEach(f=>markDex(f.si));
+ B={p:alive,e:foes.shift(),foes,wild:false,t5:i,phase:'busy',over:false,onDone:null,caught:false};
+ Q=[];cur=null;mode='battle';menuOn=false;
+ say(()=>`${a.name} ท้าสู้! ส่ง ${B.e.n} ออกมา`,1.2);
+ say(()=>`ไป ${B.p.n}!`,1);
+ B.onDone=()=>{B.phase='input';showMain()};
+ t5Smart(B);
+}
+{const _st=startTrainer;
+ startTrainer=function(i){const tier=G.tr[i]+1;_st(i);if(tier===5&&B&&B.trainer===i)t5Smart(B)};}
+{const _at=afterTurn;
+ afterTurn=function(){
+  if(B&&B.t5!==undefined&&B.e.hp<=0&&B.foes&&B.foes.length){
+   if(B.genius&&B.foes.length>1&&B.p.hp>0){const sc=B.foes.map(f=>gWinRate(f,B.p,6)),k=sc.indexOf(Math.max(...sc));if(k>0)B.foes.unshift(B.foes.splice(k,1)[0])}
+   B.e=B.foes.shift();const nm=T5[B.t5].name;
+   say(()=>`${nm} ส่ง ${B.e.n} ออกมา!`,1.1);B.onDone=()=>{B.phase='input';showMain()};return}
+  return _at()};}
+{const _wb=winBattle;
+ winBattle=function(){
+  if(B&&B.t5!==undefined){const t=T5[B.t5];t.done=true;G.coins+=T5_COINS;B.p.exp+=T5_EXP;
+   say(()=>`🎖️ ชนะ ${t.name}! โบนัส ${T5_COINS} เหรียญ + ${T5_EXP} EXP`,1.3)}
+  return _wb()};}
+let GEN_PEEK_ON=false,REAL_PM=null;
+{const _tn=turn;
+ turn=function(mi){
+  if(!SIMD){GEN_PEEK_ON=!!(B&&B.peek);REAL_PM=(B&&B.p&&B.p.mv)?B.p.mv[mi]:null}
+  return _tn(mi)};}
+t5Day();
+
+
+// ===================================================================
+// ===== อัปเดต 2: เควสทะเลทราย · หีบเพชร/ทอง · หมวกใหม่ · คริสต์มาส =====
+// ===================================================================
+let XP3_UNTIL=0;
+const HAT_LOCK=new Set([28,29,30,31,32,33,34,35]); // หมวกที่ซื้อไม่ได้ (ได้จากหีบ/ซานต้า)
+HATS.push(['หมวกเพชรหรู',0],['หมวกกระต่าย',0],['หมวกสไลม์สีฟ้า',0],['มงกุฎทับทิม',0],['หมวกพ่อมดดวงดาว',0],['หมวกนักบินอวกาศ',0],['หมวกโจรสลัดทอง',0],['หมวกคริสต์มาส',0]);
+{const _hat=hat;
+ hat=function(id,hy){
+  if(id<28)return _hat(id,hy);
+  const tw=Math.sin(T*7);
+  if(id==28){
+   box('#cfefff',-8,hy-26,16,4);box('#8fd3ff',-8,hy-23,16,1);
+   [[-8,5],[-4,8],[0,11],[4,8],[7,5]].forEach(([qx,hh])=>{box('#e6faff',qx,hy-26-hh,2,hh);box('#7df9ff',qx,hy-26-hh,2,2)});
+   box('#7df9ff',-2,hy-25,4,3);box('#ffffff',-2,hy-25,1,1);box('#b9a7ff',-6,hy-25,2,2);box('#b9a7ff',4,hy-25,2,2);
+   if(tw>.2){box('#fff',-10,hy-35,1,3);box('#fff',-11,hy-34,3,1)}
+   if(tw<-.2){box('#fff',9,hy-31,1,3);box('#fff',8,hy-30,3,1)}
+  }
+  if(id==29){
+   box('#ffffff',-7,hy-27,14,5);box('#ffd6e7',-7,hy-23,14,1);
+   box('#ffffff',-6,hy-41,4,14);box('#ffffff',2,hy-41,4,14);box('#ffb3d1',-5,hy-39,2,10);box('#ffb3d1',3,hy-39,2,10);
+   box('#ff6fa5',-1,hy-27,2,2);
+  }
+  if(id==30){
+   box('#4fc3ff',-8,hy-27,16,6);box('#4fc3ff',-6,hy-30,12,3);box('#4fc3ff',-3,hy-32,6,2);
+   box('#bfeaff',-5,hy-29,3,1);box('#ffffff',-5,hy-28,1,1);
+   box('#12385a',-3,hy-26,2,2);box('#12385a',2,hy-26,2,2);box('#12385a',-1,hy-24,2,1);
+   box('#4fc3ff',-8,hy-21,2,3);box('#4fc3ff',6,hy-22,2,2);
+  }
+  if(id==31){
+   box('#ffd60a',-8,hy-26,16,4);box('#b8860b',-8,hy-23,16,1);
+   [[-8,6],[-4,9],[0,12],[4,9],[7,6]].forEach(([qx,hh])=>{box('#ffd60a',qx,hy-26-hh,2,hh);box('#e63946',qx,hy-26-hh,2,2)});
+   box('#e63946',-2,hy-25,4,3);box('#ff8fa3',-2,hy-25,1,1);box('#e63946',-6,hy-25,2,2);box('#e63946',4,hy-25,2,2);
+  }
+  if(id==32){
+   x.fillStyle='#4b2a9a';x.beginPath();x.moveTo(-8,hy-24);x.lineTo(2,hy-43);x.lineTo(5,hy-39);x.lineTo(9,hy-24);x.fill();
+   box('#3a1f78',-11,hy-25,22,2);box('#ffe066',-2,hy-33,2,2);box('#ffe066',3,hy-29,2,2);box('#ffe066',-5,hy-28,1,1);
+   if(tw>0)box('#fff',2,hy-44,1,1);
+  }
+  if(id==33){
+   box('#f1f5f9',-9,hy-30,18,9);box('#f1f5f9',-7,hy-32,14,2);box('#1e3a8a',-6,hy-27,12,5);box('#60a5fa',-5,hy-26,4,2);
+   box('#ff7b00',-9,hy-22,18,1);box('#cbd5e1',6,hy-37,1,5);box(tw>0?'#ff3b3b':'#7a1f1f',5,hy-38,3,2);
+  }
+  if(id==34){
+   box('#141414',-10,hy-25,20,3);box('#141414',-7,hy-29,14,5);box('#ffd60a',-10,hy-25,20,1);box('#ffd60a',-7,hy-29,14,1);
+   box('#ffffff',-2,hy-27,4,3);box('#141414',-1,hy-26,1,1);box('#141414',1,hy-26,1,1);box('#e63946',8,hy-33,2,8);
+  }
+  if(id==35){
+   box('#d00000',-8,hy-29,16,6);box('#d00000',-5,hy-33,10,4);box('#d00000',-1,hy-36,6,3);box('#d00000',3,hy-38,4,3);
+   box('#ffffff',-9,hy-24,18,3);box('#ffffff',3,hy-41,4,4);box('#ffd60a',1,hy-34,2,2);
+   box('#2d9a4b',-7,hy-28,3,2);box('#2d9a4b',-4,hy-28,3,2);box('#e63946',-5,hy-27,2,2);
+   ['#ffd60a','#4aa3ff','#ff5a8a','#7bed9f'].forEach((c,i)=>{if(((T*3|0)+i)%2)box(c,-7+i*4,hy-24,2,2)});
+  }
+ };}
+// แก้บั๊กตัวนับหมวก (เดิมแสดง 27/28) + หมวกที่ล็อกไม่ขายในร้าน/ไม่สุ่มจากหีบเดิม
+
+// ---------- หีบเพชร (0.5%/วัน) และหีบสมบัติทอง (10%/วัน) ----------
+let CHEST_D=null,CHEST_G=null;
+function chestSpot(){for(let k=0;k<100;k++){const q=[MINX+40+R()*(WW-MINX-80),30+R()*(WH-60)];if(free(q)&&!hit(q[0],q[1]))return{x:q[0],y:q[1]}}return null}
+function chestDay(){
+ CHEST_D=null;CHEST_G=null;
+ if(R()<.005){CHEST_D=chestSpot();if(CHEST_D)toast('💎 หีบเพชรปรากฏแล้วในโลก! (หายากมาก)')}
+ if(R()<.10){CHEST_G=chestSpot();if(CHEST_G)toast('🏆 หีบสมบัติทองปรากฏแล้วในโลก!')}
+}
+function openChestD(){
+ const ids=[28,29,30],got=ids.filter(i=>!G.OWN.includes(i));got.forEach(i=>G.OWN.push(i));
+ let msg=got.length?got.map(i=>'👑 '+HATS[i-1][0]).join('<br>'):'';
+ if(!got.length){G.coins+=3000;msg='🪙 3,000 (คุณมีหมวกครบแล้ว)'}
+ CHEST_D=null;sfx('levelup');
+ openModal(`<b>💎 หีบเพชร!</b><br>ได้รับ:<br>${msg}<br><button onclick="closeModal()">สุดยอด!</button>`);saveNow(true);
+}
+function openChestG(){
+ const c=1+(R()*9000|0);G.coins+=c;let msg=`🪙 เหรียญ ${c.toLocaleString()}`;
+ if(R()<.4){const pool=[31,32,33,34].filter(i=>!G.OWN.includes(i));
+  if(pool.length){const h=pool[R()*pool.length|0];G.OWN.push(h);msg+=`<br>🎩 ${HATS[h-1][0]}`}else{G.coins+=1000;msg+='<br>🪙 โบนัส 1,000 (มีหมวกครบแล้ว)'}}
+ CHEST_G=null;sfx('win');
+ openModal(`<b>🏆 หีบสมบัติทอง!</b><br>ได้รับ:<br>${msg}<br><button onclick="closeModal()">เยี่ยม!</button>`);saveNow(true);
+}
+OUTDOOR.push({get r(){return CHEST_D?[CHEST_D.x-9,CHEST_D.y-1,18,1]:[0,-9999,0,0]},draw(){
+ if(!CHEST_D)return;const c=CHEST_D,k=(T*4|0)%2;
+ box('rgba(0,0,0,.2)',c.x-10,c.y-2,20,4);box('#0ea5e9',c.x-9,c.y-11,18,11);box('#7dd3fc',c.x-8,c.y-10,16,9);box('#bae6fd',c.x-9,c.y-15,18,5);box('#0ea5e9',c.x-9,c.y-11,18,1);
+ box('#ffffff',c.x-2,c.y-9,4,4);box('#7df9ff',c.x-1,c.y-8,2,2);
+ if(k){box('#fff',c.x-12,c.y-18,1,3);box('#fff',c.x-13,c.y-17,3,1);box('#fff',c.x+10,c.y-12,1,3);box('#fff',c.x+9,c.y-11,3,1)}
+ else{box('#fff',c.x+8,c.y-20,1,3);box('#fff',c.x+7,c.y-19,3,1);box('#fff',c.x-11,c.y-8,1,3);box('#fff',c.x-12,c.y-7,3,1)}}});
+OUTDOOR.push({get r(){return CHEST_G?[CHEST_G.x-9,CHEST_G.y-1,18,1]:[0,-9999,0,0]},draw(){
+ if(!CHEST_G)return;const c=CHEST_G;
+ box('rgba(0,0,0,.2)',c.x-10,c.y-2,20,4);box('#8a5a00',c.x-9,c.y-11,18,11);box('#e0a800',c.x-8,c.y-10,16,9);box('#ffd60a',c.x-9,c.y-15,18,5);
+ box('#8a5a00',c.x-9,c.y-11,18,1);box('#fff3b0',c.x-2,c.y-9,4,4);box('#8a5a00',c.x-1,c.y-8,2,2);
+ if((T*3|0)%2)box('#fff',c.x+9,c.y-17,1,3),box('#fff',c.x+8,c.y-16,3,1)}});
+
+// ---------- NPC รับเควสทะเลทราย ----------
+const QNPC={x:QN[0],y:QN[1],d:0,w:0,name:'อาจารย์ซาฮารา',look:{bt:0,sk:2,sh:3,pa:3,ha:5,hat:13}};
+OUTDOOR.push({r:[QNPC.x-10,QNPC.y-1,20,1],draw(){
+ if(QNPC.x<camX-20||QNPC.x>camX+VW+20||QNPC.y<camY-10||QNPC.y>camY+VH+50)return;
+ human(QNPC,QNPC.look);label(QNPC,(qHasOffer()?'❗ ':'📜 ')+QNPC.name)}});
+SOL.push([QNPC.x-6,QNPC.y-6,12,6]);
+const QD=[
+ {id:0,n:'ล่าสัตว์ป่า',desc:'ชนะสัตว์ป่า 3 ครั้ง',type:'wild',goal:3,exp:800},
+ {id:1,n:'นักล่าทะเลทราย',desc:'ชนะสัตว์ป่าในทะเลทราย 3 ครั้ง',type:'wilddesert',goal:3,exp:1100},
+ {id:2,n:'นักจับสัตว์',desc:'จับสัตว์ประหลาด 1 ตัว',type:'catch',goal:1,exp:1000},
+ {id:3,n:'ท้าประลอง',desc:'ชนะเทรนเนอร์ 2 คน',type:'trainer',goal:2,exp:1300},
+ {id:4,n:'ผู้พิชิตสนาม',desc:'ชนะการต่อสู้ทุกแบบรวม 8 ครั้ง',type:'win',goal:8,exp:1200},
+ {id:5,n:'นักสะสมลูกกวาด',desc:'เก็บไม้เท้าลูกกวาดที่ต้นคริสต์มาส 20 อัน',type:'candy',goal:20,exp:900},
+ {id:6,n:'ปรมาจารย์จับสัตว์',desc:'จับสัตว์ประหลาด 3 ตัว',type:'catch',goal:3,exp:1700},
+ {id:7,n:'โค่นแชมป์',desc:'ชนะเทรนเนอร์ระดับ 5 จำนวน 1 คน',type:'tier5',goal:1,exp:1900}
+];
+const Q_MAX=3; // ทำได้เควสละกี่ครั้งตลอดเกม
+const qs=()=>G.qst=G.qst||{done:{},active:null,prog:0,offerDay:-1,offer:null,takenDay:-1};
+function qOffer(){const s=qs();if(s.offerDay!==day){s.offerDay=day;const pool=QD.filter(q=>(s.done[q.id]|0)<Q_MAX).map(q=>q.id);s.offer=pool.length?pool[R()*pool.length|0]:null}return s.offer}
+function qHasOffer(){const s=qs();return s.active==null&&s.takenDay!==day&&qOffer()!=null}
+function qEvent(type,a){const s=qs();if(s.active==null)return;const q=QD[s.active];if(q.type===type)s.prog=Math.min(q.goal,(s.prog|0)+(a||1))}
+function giveExp(p,a){p.exp+=a;while(p.exp>=needExp(p.lvl)&&p.lvl<100){p.exp-=needExp(p.lvl);p.lvl++;statsOf(p);p.hp=p.maxHp;evolveCheck(p)}}
+function openQuest(){
+ const s=qs(),off=qOffer();let h=`<b>📜 ${QNPC.name}</b><br>`;
+ if(s.active!=null){
+  const q=QD[s.active],ok=s.prog>=q.goal;
+  h+=`<small>เควสที่ทำอยู่</small><br><b>${q.n}</b><br>${q.desc}<br>ความคืบหน้า ${s.prog|0}/${q.goal}<br>รางวัล ✨ ${q.exp} EXP<br>`+
+   (ok?`<button onclick="claimQuest()">🎁 รับรางวัล</button>`:'')+`<button onclick="cancelQuest()">ยกเลิกเควส</button>`;
+ }else if(s.takenDay===day){h+='วันนี้ท่านรับเควสไปแล้ว พรุ่งนี้มาใหม่นะ<br>'}
+ else if(off==null){h+='ท่านทำเควสของข้าครบทุกอย่างแล้ว ขอบคุณมาก!<br>'}
+ else{const q=QD[off];h+=`<small>เควสวันนี้ (สุ่มใหม่ทุกวัน)</small><br><b>${q.n}</b><br>${q.desc}<br>รางวัล ✨ ${q.exp} EXP<br><small>ทำแล้ว ${s.done[q.id]|0}/${Q_MAX} ครั้ง</small><br><button onclick="acceptQuest2()">✅ รับเควส</button>`}
+ const tot=QD.reduce((a,q)=>a+(s.done[q.id]|0),0);
+ openModal(h+`<br><small>เควสทั้งหมดที่ทำสำเร็จ ${tot}/${QD.length*Q_MAX}</small><br><button onclick="closeModal()">ปิด</button>`);
+}
+function acceptQuest2(){const s=qs();const off=qOffer();if(off==null||s.active!=null)return;s.active=off;s.prog=0;s.takenDay=day;closeModal();toast('📜 รับเควส: '+QD[off].n);saveNow(true)}
+function cancelQuest(){const s=qs();s.active=null;s.prog=0;closeModal();toast('ยกเลิกเควสแล้ว');saveNow(true)}
+function claimQuest(){
+ const s=qs();if(s.active==null)return;const q=QD[s.active];if(s.prog<q.goal)return;
+ const lead=G.party[0];if(lead)giveExp(lead,q.exp);
+ s.done[q.id]=(s.done[q.id]|0)+1;s.active=null;s.prog=0;sfx('levelup');closeModal();
+ toast(`🎁 เควสสำเร็จ! ${lead?lead.n:''} ได้รับ ${q.exp} EXP`);saveNow(true);
+}
+{const _md=markDex;markDex=function(si,caught){_md(si,caught);if(caught===true)qEvent('catch',1)};}
+
+// ---------- วันใหม่: เควส/หีบ ----------
+{const _nd2=newDay;newDay=function(){_nd2();chestDay()};}
+chestDay();
+
+// ===================================================================
+// ===== เทศกาลคริสต์มาสที่เมืองหิมะ =====
+// ===================================================================
+const XT={x:1950,y:300},SANTA={x:2060,y:316,d:0,w:0};
+const WISH_COST=1000,WISH_P=.6; // ขอพร: ใช้ไม้เท้า 1,000 อัน · โอกาสสมหวัง 60%
+for(let k=SNOWTREES.length-1;k>=0;k--){
+ const [a,b]=SNOWTREES[k];
+ if(Math.hypot(a-XT.x,b-XT.y)<100||Math.hypot(a-SANTA.x,b-SANTA.y)<55||(b>280&&b<430&&Math.abs(a-XT.x)<34)){
+  SNOWTREES.splice(k,1);const i=SOL.findIndex(r=>r[0]===a-6&&r[1]===b-10&&r[2]===12&&r[3]===10);if(i>=0)SOL.splice(i,1)}}
+SOL.push([XT.x-16,XT.y-14,32,14],[SANTA.x-8,SANTA.y-8,16,8]);
+const XPRES=[[XT.x-40,XT.y+6,'#e63946','#ffd60a'],[XT.x+38,XT.y+10,'#2a9d8f','#fff'],[XT.x-26,XT.y+18,'#4aa3ff','#ffd60a'],[XT.x+24,XT.y+20,'#ffd166','#e63946'],[XT.x+52,XT.y+2,'#9b5de5','#fff']];
+XPRES.forEach(([a,b])=>SOL.push([a-5,b-6,10,6]));
+function xdecor(a,b,fn){OUTDOOR.push({r:[a-8,b-1,16,1],draw(){if(a<camX-30||a>camX+VW+30||b<camY-10||b>camY+VH+50)return;fn(a,b)}})}
+const dPres=(a,b,c,rb)=>{box('rgba(0,0,0,.15)',a-6,b-1,12,2);box(c,a-5,b-7,10,7);box(rb,a-1,b-7,2,7);box(rb,a-5,b-4,10,2);box(rb,a-3,b-10,3,3);box(rb,a,b-10,3,3)};
+XPRES.forEach(([a,b,c,rb])=>xdecor(a,b,(x1,y1)=>dPres(x1,y1,c,rb)));
+const dCane=(a,b)=>{for(let i=0;i<6;i++)box(i%2?'#ffffff':'#e63946',a-1,b-4*i-4,3,4);box('#e63946',a-1,b-28,6,3);box('#ffffff',a+3,b-28,3,3);box('#e63946',a+5,b-25,3,3)};
+for(let i=0;i<13;i++)xdecor(SNOW[0]+30+i*68,52,dCane);
+for(let j=0;j<4;j++){xdecor(XT.x-24,XT.y+40+j*22,dCane);xdecor(XT.x+24,XT.y+40+j*22,dCane)}
+const dSnowman=(a,b)=>{box('rgba(0,0,0,.15)',a-8,b-1,16,3);box('#fff',a-7,b-10,14,10);box('#fff',a-5,b-18,10,9);box('#fff',a-4,b-25,8,8);
+ box('#e63946',a-5,b-18,10,2);box('#e63946',a+3,b-18,3,7);box('#222',a-2,b-23,1,1);box('#222',a+1,b-23,1,1);box('#ff8c1a',a-1,b-21,4,1);
+ box('#222',a-4,b-29,8,4);box('#222',a-6,b-26,12,1);box('#222',a-1,b-14,1,1);box('#222',a-1,b-11,1,1);box('#7a4a2a',a-11,b-16,5,1);box('#7a4a2a',a+6,b-16,5,1)};
+[[1620,170],[2310,120],[1700,340],[2270,350],[1800,110]].forEach(([a,b])=>{SOL.push([a-7,b-6,14,6]);xdecor(a,b,dSnowman)});
+const dMini=(a,b)=>{box('#6b4226',a-2,b-4,4,5);for(let t=0;t<3;t++){const w=16-t*5;box('#1f7a42',a-w/2,b-10-t*7,w,7);box('#fff',a-w/2,b-10-t*7,w,1)}
+ box('#ffe066',a-1,b-27,3,3);[['#e63946',-4,-9],['#4aa3ff',3,-14],['#ffd166',-2,-19],['#ff5a8a',2,-8]].forEach(([c,dx,dy],i)=>{if(((T*2|0)+i)%2)box(c,a+dx,b+dy,2,2)})};
+[[1560,200],[2350,230],[1610,430],[2340,440],[1750,230],[2190,200]].forEach(([a,b])=>{SOL.push([a-5,b-6,10,6]);xdecor(a,b,dMini)});
+const dLamp=(a,b)=>{box('#3a3a44',a-1,b-26,3,26);box('#3a3a44',a-4,b-30,9,4);box((T*3|0)%2?'#fff3b0':'#ffe066',a-3,b-28,7,3);if(night())box('rgba(255,224,102,.18)',a-22,b-30,44,44)};
+[[XT.x-52,XT.y+60],[XT.x+52,XT.y+60],[1560,300],[2340,300]].forEach(([a,b])=>xdecor(a,b,dLamp));
+function drawXTree(){
+ const a=XT.x,b=XT.y;
+ if(a<camX-50||a>camX+VW+50||b<camY-20||b>camY+VH+110)return;
+ box('rgba(0,0,0,.2)',a-38,b-3,76,8);box('#6b4226',a-5,b-12,10,12);
+ const hw=[36,30,24,18,12,6];
+ for(let t=0;t<6;t++){const yy=b-12-t*14,nx=(hw[t+1]!=null?hw[t+1]:2);
+  for(let r=0;r<14;r++){const w=Math.round((hw[t]-(hw[t]-nx)*r/14)*2);box(r%4<2?'#1f7a42':'#2fa05a',a-w/2,yy-r,w,1)}
+  box('#fff',a-hw[t],yy,3,1);box('#fff',a+hw[t]-3,yy,3,1);box('#e8f4ff',a-hw[t]+4,yy-1,4,1)}
+ for(let i=0;i<30;i++){const t=(i*5)%6,w=hw[t]*(.4+((i*37)%50)/100);const dx=((i*53)%100/50-1)*w,dy=-12-t*14-((i*29)%11);
+  const cols=['#ffd166','#e63946','#4aa3ff','#ff5a8a','#fff','#7bed9f'];
+  if(((T*2.5|0)+i)%3)box(cols[i%6],a+dx,b+dy,2,2)}
+ for(let g=0;g<5;g++){const yy=b-22-g*15;for(let k=-hw[g]+4;k<hw[g]-4;k+=3)box('#ffd60a',a+k,yy+Math.round(Math.sin(k*.45)*2),2,1)}
+ const sy=b-12-6*14-7,gl=(T*4|0)%2;
+ box(gl?'rgba(255,230,120,.35)':'rgba(255,230,120,.2)',a-9,sy-9,18,18);
+ box('#ffe066',a-2,sy-7,4,14);box('#ffe066',a-7,sy-2,14,4);box('#fff7c2',a-1,sy-1,3,3);box('#ffe066',a-4,sy-5,2,2);box('#ffe066',a+3,sy-5,2,2);
+}
+OUTDOOR.push({r:[XT.x-20,XT.y-12,40,12],draw:drawXTree});
+function drawSantaNPC(){
+ const s=SANTA;if(s.x<camX-30||s.x>camX+VW+30||s.y<camY-10||s.y>camY+VH+60)return;
+ const w=Math.sin(T*3)>0?1:0;
+ box('rgba(0,0,0,.18)',s.x-9,s.y-2,18,4);
+ box('#222',s.x-5,s.y-3,4,3);box('#222',s.x+1,s.y-3,4,3);box('#c1121f',s.x-5,s.y-10,10,7);
+ box('#d00000',s.x-7,s.y-20,14,11);box('#fff',s.x-1,s.y-20,2,11);box('#fff',s.x-7,s.y-10,14,2);
+ box('#111',s.x-7,s.y-14,14,2);box('#ffd60a',s.x-1,s.y-14,3,2);
+ box('#d00000',s.x-10,s.y-19,3,8);box('#d00000',s.x+7,s.y-19-w*3,3,8);box('#fff',s.x-10,s.y-12,3,2);box('#fff',s.x+7,s.y-14-w*3,3,2);
+ box('#ffd9b3',s.x-4,s.y-27,8,8);box('#fff',s.x-5,s.y-22,10,5);box('#fff',s.x-3,s.y-18,6,2);
+ box('#222',s.x-2,s.y-25,1,1);box('#222',s.x+1,s.y-25,1,1);box('#e57373',s.x-1,s.y-23,2,1);
+ box('#d00000',s.x-5,s.y-33,10,6);box('#d00000',s.x-2,s.y-35,6,3);box('#fff',s.x-6,s.y-28,12,2);box('#fff',s.x+3,s.y-38,4,4);
+ box('#8b5a2b',s.x+11,s.y-15,11,13);box('#6b4226',s.x+11,s.y-15,11,2);box('#d00000',s.x+14,s.y-17,5,2);box('#ffd60a',s.x+15,s.y-9,3,3);
+ const rem=Math.ceil(SANTA_MS/1000-(Date.now()%SANTA_MS)/1000),mm=Math.floor(rem/60),ss=String(rem%60).padStart(2,'0');
+ label(s,`🎅 ซานต้า · แจกของใน ${mm}:${ss}`,-42);
+}
+OUTDOOR.push({r:[SANTA.x-10,SANTA.y-1,20,1],draw:drawSantaNPC});
+{const _dsg=drawSnowGround;
+ drawSnowGround=function(cx,cy){
+  _dsg(cx,cy);
+  if(!(cx+VW>SNOW[0]&&cx<SNOW[0]+SNOW[2]&&cy+VH>SNOW[1]&&cy<SNOW[1]+SNOW[3]))return;
+  // พรมแดง
+  box('#fff',XT.x-17,XT.y+4,34,80);box('#c1121f',XT.x-14,XT.y+4,28,80);box('#e8454f',XT.x-14,XT.y+4,3,80);box('#ffd60a',XT.x-14,XT.y+4,28,1);
+  // สายไฟประดับ
+  for(let i=0;i<12;i++){const a0=SNOW[0]+30+i*68,a1=a0+68;
+   for(let k=0;k<=17;k++){const px=a0+k*4,py=26+Math.round(Math.sin(k/17*Math.PI)*8);
+    if(px<cx-4||px>cx+VW+4)continue;
+    box('#2a2a2a',px,py,2,1);if(k%3===0)box(['#ff4d4d','#ffd166','#4aa3ff','#7bed9f'][(k/3+(T*3|0)+i)%4|0],px,py+1,3,3)}}
+  // ต้นไม้หิมะประดับไฟ
+  SNOWTREES.forEach(([a,b],i)=>{if(a<cx-30||a>cx+VW+30||b<cy-40||b>cy+VH+30)return;
+   box('#ffe066',a-1,b-33,3,3);
+   [['#e63946',-6,-15],['#4aa3ff',4,-18],['#ffd166',-3,-24],['#ff5a8a',5,-12],['#7bed9f',-1,-28]].forEach(([c,dx,dy],k)=>{if(((T*2|0)+i+k)%3)box(c,a+dx,b+dy,2,2)})});
+  // ป้ายหน้าหมู่บ้าน
+  box('#7a4a2a',1548,356,3,16);box('#7a4a2a',1590,356,3,16);box('#b5792f',1540,340,60,18);box('#8b5a2b',1540,340,60,2);
+  x.font='bold 8px sans-serif';x.textAlign='center';x.fillStyle='#fff';x.fillText('🎄 หมู่บ้านคริสต์มาส',1570,352);
+ }}
+
+// ---------- ไม้เท้าลูกกวาด + ขอพร ----------
+const CB=document.createElement('div');
+CB.style.cssText='position:fixed;right:8px;top:70px;z-index:5;background:#c1121f;color:#fff;border-radius:999px;padding:3px 10px;font:bold 12px sans-serif;display:none;box-shadow:0 2px 6px #0004;pointer-events:none';
+document.body.appendChild(CB);
+let candyCd=1,nearXT=false;
+function candyUI(flash){
+ const c=G.candy|0,x3=Date.now()<XP3_UNTIL;
+ let t='🍬 '+c+(flash?' +1':'');
+ if(x3){const r=Math.ceil((XP3_UNTIL-Date.now())/1000);t+=` · ✨EXP×3 ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`}
+ CB.textContent=t;CB.style.display=(c>0||nearXT||x3)?'block':'none';
+}
+{const _uf=updField;
+ updField=function(dt){
+  _uf(dt);
+  nearXT=Math.hypot(P.x-XT.x,P.y-XT.y)<85;
+  if(nearXT&&mode==='field'&&!menuOn&&P.name){
+   candyCd-=dt;
+   if(candyCd<=0){candyCd=.5+R()*2.5;G.candy=(G.candy|0)+1;qEvent('candy',1);candyUI(true);sfx('catch')}
+  }
+ };}
+function openWish(){
+ const c=G.candy|0;
+ openModal(`<b>🎄 ต้นคริสต์มาสแห่งพร</b><br>ไม้เท้าลูกกวาด 🍬 ${c}/${WISH_COST}<br><small>ยืนใกล้ต้นไม้ทุก 0.5-3 วินาทีจะได้ไม้เท้าลูกกวาด 1 อัน<br>ขอพร 1 ครั้งใช้ ${WISH_COST} อัน · โอกาสสมหวัง ${Math.round(WISH_P*100)}%<br>สมหวัง: ได้เหรียญ และ EXP ให้ทุกตัวในทีมเท่ากัน 1,000+</small><br><button ${c>=WISH_COST?'':'disabled'} onclick="doWish()">🙏 ขอพร (ใช้ ${WISH_COST} 🍬)</button><button onclick="closeModal()">ปิด</button>`);
+}
+function doWish(){
+ if((G.candy|0)<WISH_COST)return;
+ G.candy-=WISH_COST;candyUI();
+ if(R()<WISH_P){
+  const amt=1000+(R()*2001|0);G.coins+=amt;G.party.forEach(p=>giveExp(p,amt));sfx('levelup');
+  openModal(`<b>✨ พรเป็นจริง!</b><br>🪙 เหรียญ +${amt.toLocaleString()}<br>ทุกตัวในทีมได้ EXP +${amt.toLocaleString()} เท่ากัน<br><button onclick="openWish()">ขอพรอีก</button><button onclick="closeModal()">ปิด</button>`);
+ }else{
+  openModal(`<b>🌟 พรยังไม่เป็นจริง...</b><br>ต้นคริสต์มาสกระพริบไฟเบา ๆ ลองใหม่ได้นะ<br><button onclick="openWish()">ลองอีกครั้ง</button><button onclick="closeModal()">ปิด</button>`);
+ }
+ saveNow(true);
+}
+
+// ---------- ซานต้าแจกของทุก 5 นาที ----------
+const SANTA_MS=300000;
+let santaN=Math.floor(Date.now()/SANTA_MS);
+const rngOf=seed=>{let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}};
+function santaGive(n){
+ const rg=rngOf(n*7919+13);
+ const names=[...new Set([P.name,...Object.values(RP).map(r=>r&&r.name)].filter(Boolean))].sort();
+ if(!names.length)return;
+ const pick=()=>names[Math.floor(rg()*names.length)];
+ const w=[pick(),pick(),pick(),pick()],hatRoll=rg()<.01,wh=pick(),me=P.name,mine=[];
+ const say2=t=>addLog('คริสต์มาส','🎅 ซานต้า',t);
+ say2('โฮ่ ๆ ๆ ของขวัญมาแล้ว!');
+ say2(`ไม้เท้าลูกกวาด 100 อัน ให้ ${w[0]}`);if(w[0]===me){G.candy=(G.candy|0)+100;mine.push('🍬 ไม้เท้าลูกกวาด 100')}
+ say2(`เหรียญ 500 ให้ ${w[1]}`);if(w[1]===me){G.coins+=500;mine.push('🪙 เหรียญ 500')}
+ say2(`EXP ตัวหลัก 500 ให้ ${w[2]}`);if(w[2]===me){const l=G.party[0];if(l){giveExp(l,500);mine.push('✨ EXP '+l.n+' +500')}}
+ say2(`EXP ×3 นาน 6 นาที ให้ ${w[3]}`);if(w[3]===me){XP3_UNTIL=Date.now()+360000;mine.push('✨ EXP ×3 นาน 6 นาที')}
+ if(hatRoll){say2(`🎩 หมวกคริสต์มาสสุดหายาก ให้ ${wh}!`);if(wh===me){if(!G.OWN.includes(35)){G.OWN.push(35);mine.push('🎩 หมวกคริสต์มาส')}else{G.coins+=2000;mine.push('🪙 2,000 (มีหมวกคริสต์มาสแล้ว)')}}}
+ if(mine.length){toast('🎅 ซานต้าให้คุณ: '+mine.join(' · '));sfx('win');saveNow(true)}
+ else toast('🎅 ซานต้าแจกของแล้ว! ดูในแชท');
+ candyUI();
+}
+setInterval(()=>{const n=Math.floor(Date.now()/SANTA_MS);if(n!==santaN){santaN=n;if(P.name)santaGive(n)}candyUI()},1000);
+function openSanta(){
+ const rem=Math.ceil(SANTA_MS/1000-(Date.now()%SANTA_MS)/1000);
+ openModal(`<b>🎅 ซานต้า</b><br>โฮ่ ๆ ๆ! ข้าแจกของขวัญทุก 5 นาที (อีก ${Math.floor(rem/60)}:${String(rem%60).padStart(2,'0')})<br><small>🍬 ไม้เท้าลูกกวาด 100 · 🪙 เหรียญ 500 · ✨ EXP ตัวหลัก 500 · ✨ EXP ×3 นาน 6 นาที · 🎩 หมวกคริสต์มาส (โอกาส 1%)<br>แต่ละอย่างสุ่มให้ผู้เล่น 1 คน และประกาศชื่อในแชท</small><br><button onclick="closeModal()">ขอบคุณซานต้า</button>`);
+}
+// EXP ×3
+{const _wb2=winBattle;
+ winBattle=function(){
+  const b=B,p=b&&b.p,base=b?Math.round((10+b.e.lvl*8)*1.6):0;
+  const kinds=['win'];
+  if(b&&b.wild){kinds.push('wild');if(P.x<0)kinds.push('wilddesert')}
+  const tr=b&&(b.trainer!==undefined||b.t5!==undefined||b.adv!==undefined||b.super);
+  if(tr)kinds.push('trainer');
+  if(b&&(b.t5!==undefined||(b.trainer!==undefined&&G.tr[b.trainer]===4)))kinds.push('tier5');
+  _wb2();
+  kinds.forEach(k=>qEvent(k,1));
+  if(p&&Date.now()<XP3_UNTIL){const extra=base*2;giveExp(p,extra);say(()=>`✨ EXP ×3 จากซานต้า! เพิ่มอีก ${extra} EXP`,1)}
+ };}
+
+// ---------- ปฏิสัมพันธ์ ----------
+function xtraAct(){
+ const near=(o,r)=>o&&Math.hypot(P.x-o.x,P.y-o.y)<r;
+ if(near(CHEST_D,30)){openChestD();return true}
+ if(near(CHEST_G,30)){openChestG();return true}
+ if(near(QNPC,42)){openQuest();return true}
+ if(near(SANTA,44)){openSanta();return true}
+ if(near(XT,72)){openWish();return true}
+ return false;
+}
+
+// ---------- ธีมคริสต์มาส + เพลงคริสต์มาส ----------
+THEMES.xmas={name:'คริสต์มาส',bg:'#0f3d2e',fg:'#fff4e0',pn:'#1c5a43',ac:'#e63946',bd:'#2f8f6a',gn:'#ffd166'};
+THEME_ORDER.push('xmas');
+try{if(!localStorage.getItem(KEY+'-theme'))applyTheme('xmas')}catch(e){}
+music=function(){
+ if(musicOn)return;musicOn=true;
+ const song=[
+  [330,2],[330,2],[330,4],[330,2],[330,2],[330,4],[330,2],[392,2],[262,3],[294,1],[330,8],
+  [349,2],[349,2],[349,3],[349,1],[349,2],[330,2],[330,2],[330,1],[330,1],[330,2],[294,2],[294,2],[330,2],[294,4],[392,4],
+  [330,2],[330,2],[330,4],[330,2],[330,2],[330,4],[330,2],[392,2],[262,3],[294,1],[330,8],
+  [349,2],[349,2],[349,3],[349,1],[349,2],[330,2],[330,2],[330,1],[330,1],[392,2],[392,2],[349,2],[294,2],[262,8],
+  [0,4],
+  [294,2],[392,2],[392,1],[440,1],[392,1],[370,1],[330,2],[330,2],[330,2],[440,2],[440,1],[494,1],[440,1],[392,1],[370,2],[294,2],[294,2],
+  [494,2],[494,1],[523,1],[494,1],[440,1],[392,2],[330,2],[294,1],[294,1],[330,2],[440,2],[370,2],[392,6],[0,4]
+ ];
+ const bass=[131,131,196,131,175,131,196,131,131,196,175,196,131,196,131,98];
+ let idx=0,wait=0,tick=0;
+ setInterval(()=>{try{
+  if(!AC||menuOn||window.__musicOff)return;
+  const t0=AC.currentTime;
+  if(tick%4===0)tone(bass[(tick/4|0)%bass.length],.45,'triangle',t0,.04);
+  if(tick%8===4)tone(2093,.12,'sine',t0,.008); // กระดิ่งเลื่อนหิมะ
+  tick++;
+  if(wait>0){wait--;return}
+  const n=song[idx%song.length];idx++;wait=n[1]-1;
+  if(n[0]){tone(n[0],.12*n[1]+.05,'square',t0,.022);tone(n[0]*2,.16,'sine',t0,.01)}
+ }catch(e){}},130);
+};
+{const _l2=openMenu;}
+
+candyUI();
 // ---------- เริ่มเกม ----------
-camX=cl(P.x-VW/2,0,WW-VW);camY=cl(P.y-VH/2,0,WH-VH);
+camX=cl(P.x-VW/2,MINX,WW-VW);camY=cl(P.y-VH/2,0,WH-VH);
 advDay();
+
+// ===== ระบบเสริม: คูลดาวน์คำขอ · ไม่สนใจผู้เล่น · วินเรต · แผ่นดินไหว =====
+function reqCool(k){const r=Math.ceil((REQCD[k]-Date.now())/1000);if(r>0){toast('⏳ รออีก '+r+' วินาทีก่อนส่งคำขออีกครั้ง');return false}return true}
+function ignoreP(n){IGN.add(n);closeModal();saveNow(true);toast('🚫 ไม่สนใจ '+n+' แล้ว (ยกเลิกได้ที่หน้าสถิติ)')}
+function unignoreP(n){IGN.delete(n);saveNow(true);closeModal();toast('เลิกไม่สนใจ '+n+' แล้ว')}
+function IGNUI(){return IGN.size?'<br><b>🚫 ไม่สนใจ</b>'+[...IGN].map(n=>`<div class="rw"><span>${cleanS(n)}</span><button onclick="unignoreP('${cleanS(n)}')">เลิก</button></div>`).join(''):''}
+function WRT(){const w=G.wins|0,l=G.loss|0;return w+l?Math.round(w*100/(w+l))+'% ('+w+' ชนะ / '+l+' แพ้)':'-'}
+{const _w=winBattle;winBattle=function(){
+ const duel=!!(B&&B.duel),w0=G.wins;_w();
+ if(!duel)return;
+ G.duelDay=G.duelDay||{};const o=DUELOPP||'?';
+ if(G.duelDay[o]===day){G.wins=w0;toast('วันนี้ชนะ '+o+' ไปแล้ว ไม่นับวินเรตและแต้มชนะเพิ่ม (รอวันใหม่ หรือสู้คนอื่น)')}
+ else{G.duelDay[o]=day}
+}}
+{const _f=faintPlayer;faintPlayer=function(){
+ const lost=!G.party.find(p=>p.hp>0);
+ _f();
+ if(lost){G.loss=(G.loss|0)+1;toast('แพ้ วินเรตลดลง')}
+}}
+const QUAKE=()=>QKD===day;
+const qGuard=()=>{if(!QUAKE())return false;toast('🌋 แผ่นดินไหววันนี้! เทรนเนอร์ไม่สู้');return true};
+{const a=newDay;newDay=function(){a();QKD=R()<.01?day:-1;if(QUAKE()){WILD.length=0;toast('🌋 แผ่นดินไหว! วันนี้สัตว์ป่าไม่ออกมา และเทรนเนอร์ไม่ต่อสู้')}}}
+{const a=spawnWild;spawnWild=function(){if(QUAKE())return;return a.apply(this,arguments)}}
+{const a=updTrainers;updTrainers=function(){if(QUAKE())return;return a.apply(this,arguments)}}
+{const a=openTrainer;openTrainer=function(){if(qGuard())return;return a.apply(this,arguments)}}
+{const a=openSuper;openSuper=function(){if(qGuard())return;return a.apply(this,arguments)}}
+{const a=openAdv;openAdv=function(){if(qGuard())return;return a.apply(this,arguments)}}
+{const a=openT5;openT5=function(){if(qGuard())return;return a.apply(this,arguments)}}
+
 // ---------- บัญชี + เซฟบนเซิร์ฟเวอร์ (เล่นต่อได้ทุกเครื่อง) ----------
 const AK=KEY+'-acct',TK=KEY+'-t';
 async function api(p,b){const r=await fetch('/api/'+p,{method:'POST',body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));return{ok:r.ok,...j}}
