@@ -631,11 +631,18 @@ function acceptDuel(id,si,lvl){DUELOPP=(RP[id]||{}).name||id;DUELID=id;closeModa
 function acceptPay(eid){netSend({type:'payacc',eid});closeModal()}
 function declineMsg(id,eid){if(eid)netSend({type:'paydecl',eid});closeModal()}
 function sendDuelInit(re){netSend({type:'duel_init',to:DUELID,mon:snap(B.p),re:!!re})}
+// ถ้าการต่อสู้เริ่มไม่ได้ ตรวจว่าเซิร์ฟเวอร์เป็นเวอร์ชันเก่าหรือไม่ แล้วบอกให้ชัดเจน
+function duelFail(){
+ fetch('/health').then(r=>r.json()).then(j=>{
+  toast(j.version==='2.1.0'?'เชื่อมต่อการต่อสู้ไม่สำเร็จ':'เซิร์ฟเวอร์ยังเป็นเวอร์ชันเก่า ต้องเปลี่ยน server.js แล้วรัน node server.js ใหม่');
+ }).catch(()=>toast('เชื่อมต่อการต่อสู้ไม่สำเร็จ'));
+ endBattle();
+}
 function startDuel(si,lvl){
  setBattleRng(Math.floor(Math.random()*4294967296));
  const alive=G.party.find(p=>p.hp>0);if(!alive)return toast('ทีมหมดแรง');
  B={p:alive,e:mk(si,lvl),wild:false,duel:true,phase:'busy',over:false,onDone:null,caught:false,oid:DUELID,myPick:null,oppPick:null,tmr:null,wt:null,resolving:false,isHost:PID<DUELID,ready:false,oppGa:0,waitSw:false,logBuf:null};
- const me=B;me.initT=setInterval(()=>{if(B!==me||me.ready)return clearInterval(me.initT);sendDuelInit(false)},2000);me.failT=setTimeout(()=>{if(B===me&&!me.ready){toast('เชื่อมต่อการต่อสู้ไม่สำเร็จ');endBattle()}},20000);sendDuelInit(false);
+ const me=B;me.initT=setInterval(()=>{if(B!==me||me.ready)return clearInterval(me.initT);sendDuelInit(false)},2000);me.failT=setTimeout(()=>{if(B===me&&!me.ready)duelFail()},20000);sendDuelInit(false);
   
  Q=[];cur=null;mode='battle';menuOn=false;
  say(()=>`ศึกผู้เล่น! ${B.e.n} Lv.${lvl} ออกมา`,1.2);
