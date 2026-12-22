@@ -634,7 +634,7 @@ function startDuel(si,lvl){
  setBattleRng(Math.floor(Math.random()*4294967296));
  const alive=G.party.find(p=>p.hp>0);if(!alive)return toast('ทีมหมดแรง');
  B={p:alive,e:mk(si,lvl),wild:false,duel:true,phase:'busy',over:false,onDone:null,caught:false,oid:DUELID,myPick:null,oppPick:null,tmr:null,wt:null,resolving:false,isHost:PID<DUELID,ready:false,oppGa:0,waitSw:false,logBuf:null};
- netSend({type:'duel_init',to:DUELID,team:G.party.slice(0,6).map(snap),active:G.party.indexOf(alive)});
+ netSend({type:'duel_init',to:DUELID,team:G.party.slice(0,6).map(p=>({si:p.si,n:p.n,th:p.th,lvl:p.lvl,hp:p.hp,maxHp:p.maxHp,atk:p.atk,def:p.def,sp:p.sp,mega:!!p.mega,st:p.st||null})),active:G.party.indexOf(alive)});
  const _sb=B;setTimeout(()=>{if(B===_sb&&B.duel&&!B.ready){toast('เชื่อมต่อการต่อสู้ไม่สำเร็จ');endBattle()}},15000);
  
  Q=[];cur=null;mode='battle';menuOn=false;

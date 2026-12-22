@@ -27,15 +27,30 @@ module.exports = function createHub(ENG, deps) {
     if (m.type === 'duel_sw') return onSwitch(ws, m);
   }
 
+  // ยกเลิกห้องเดิมที่ค้างอยู่ (เช่น ปิดการต่อสู้ไปแล้วฝั่งหนึ่ง) ก่อนเริ่มศึกใหม่
+  function cancelRoom(room, text) {
+    if (room.over) return;
+    room.over = 'draw';
+    for (const X of ['a', 'b']) {
+      const me = room[X], op = room[otherOf(X)];
+      send(me.ws, { type: 'duel_res', log: [text], p: snap(op.team[op.ai]), e: snap(me.team[me.ai]), over: 'draw', gsw: false });
+    }
+    finish(room);
+  }
+
   function onInit(ws, m) {
-    if (ws.room) return;
     const peer = getPeer(String(m.to));
-    if (!peer || peer === ws || peer.readyState !== 1 || peer.room) return;
+    if (!peer || peer === ws || peer.readyState !== 1) return reject(ws, null);
+    if (ws.room) cancelRoom(ws.room, 'การต่อสู้เดิมถูกยกเลิก');
+    if (peer.room) cancelRoom(peer.room, 'การต่อสู้เดิมถูกยกเลิก');
     const team = Array.isArray(m.team) ? m.team.slice(0, 6) : [];
     const ai = Number.isInteger(m.active) ? m.active : -1;
+    // ท่าใช้ค่าจากเกมเสมอ ไม่ใช้ค่าที่ส่งมา (ทีมที่ส่งมาจึงไม่ต้องมีข้อมูลท่า ทำให้ข้อความเล็กลง)
+    for (const x of team) {
+      if (x && typeof x === 'object' && Number.isInteger(x.si) && ENG.SPECIES[x.si]) x.mv = ENG.SPECIES[x.si].mv.map(v => v.slice());
+    }
     const good = team.length >= 1 && team.every(x => checkMon(x, ENG)) && !!team[ai] && team[ai].hp > 0;
     if (!good) return reject(ws, peer);
-    for (const x of team) x.mv = ENG.SPECIES[x.si].mv.map(v => v.slice());   // ท่าใช้ค่าจากเกมเสมอ ไม่ใช้ค่าที่ส่งมา
     ws.init = { to: peer.id, team, ai };
     if (peer.init && peer.init.to === ws.id) start(ws, peer);
   }
