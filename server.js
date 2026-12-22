@@ -2,19 +2,24 @@
 // รัน: npm install && ADMIN_KEY=รหัสลับ node server.js
 const http = require('http'), fs = require('fs'), path = require('path');
 const { WebSocketServer } = require('ws');
+const { loadEngine } = require('./duelcheck');
+const createHub = require('./duelroom');
 
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');   // บนเครื่องเรา = ./data, บน Render = disk (/var/data)
 const ADMIN_KEY = process.env.ADMIN_KEY || '';          // ว่าง = ปิดคำสั่งแอดมินทั้งหมด
 const PAGE = ['index.html', 'index_1.html', 'index (1).html', 'pixelgame.html', 'public/index.html']
   .map(f => path.join(__dirname, f)).find(f => fs.existsSync(f)) || path.join(__dirname, 'index.html');
+const ENG = loadEngine(PAGE);   // เครื่องคำนวณการต่อสู้ผู้เล่น (ใช้ตารางสปีชีส์จากเกมด้วย)
+const hub = createHub(ENG, { send: (ws, o) => send(ws, o), getPeer: id => byId.get(id) });
 const LB_FILE = path.join(DATA_DIR, 'leaderboard.json');
 const ID = /^[a-z0-9]{1,8}$/;
-const DIRECT = new Set(['duel', 'duelok',
+const DIRECT = new Set(['duel', 'duelok', 'duel_mv', 'duel_init', 'duel_res', 'duel_sw',
   'trade_req', 'trade_acc', 'trade_no', 'trade_offer', 'trade_ok', 'trade_fin', 'trade_cancel']);
 
 const clean = (v, n) => String(v == null ? '' : v).replace(/[<>&"'`\\]/g, '').slice(0, n);
 const num = v => (Number.isFinite(v) ? Math.round(v) : 0);
+const small = v => (v && typeof v === 'object' && JSON.stringify(v).length < 7000 ? v : null);
 
 // ---------- ลีดเดอร์บอร์ด (บันทึกไฟล์แบบปลอดภัย ไม่เขียนทับครึ่งๆ) ----------
 let lb = {}, lbDirty = false, saving = false;
@@ -107,7 +112,7 @@ const server = http.createServer((req, res) => {
 });
 
 // ---------- WebSocket ----------
-const wss = new WebSocketServer({ server, maxPayload: 8 * 1024 });
+const wss = new WebSocketServer({ server, maxPayload: 32 * 1024 });
 const byId = new Map();
 
 function send(ws, obj) {
@@ -131,6 +136,9 @@ function sanitize(m, ws) {
       break;
     case 'chat': o.scope = clean(m.scope, 6); o.text = clean(m.text, 120); break;
     case 'duel': o.lead = { si: num(m.lead && m.lead.si), lvl: num(m.lead && m.lead.lvl) }; break;
+    case 'duel_mv': o.mv = num(m.mv); o.ga = num(m.ga); break;
+    case 'duel_init': case 'duel_sw': o.mon = small(m.mon); break;
+    case 'duel_res': o.res = small(m.res); break;
     case 'pay': case 'paydecl': o.amount = Math.max(0, Math.min(1e9, num(m.amount))); break;
     case 'trade_offer':
       o.ver = num(m.ver); o.coins = Math.max(0, Math.min(1e9, num(m.coins)));
@@ -150,8 +158,32 @@ function pending(ws) {                                 // ส่งเงิน�
   const r = esc.refunds[ws.acct];
   if (r) { delete esc.refunds[ws.acct]; persistEsc(); send(ws, { type: 'payback', amount: r }); }
 }
+// ---------- ดูการต่อสู้สด: ผู้ดูเห็นผลย้อนหลัง 10 วินาที ดูได้อย่างเดียว ----------
+function notifyViewers(t) { send(t, { type: 'viewers', n: t.viewers.size }); }
+function unwatch(ws) {
+  if (!ws.watching) return;
+  const t = byId.get(ws.watching);
+  ws.watching = null;
+  if (t && t.viewers.delete(ws)) notifyViewers(t);
+}
+function handleWatch(ws, m) {
+  if (m.type === 'unwatch') { unwatch(ws); return send(ws, { type: 'spec_off' }); }
+  const t = byId.get(String(m.to));
+  if (!t || t === ws || t.readyState !== 1 || !t.duelPeer) return send(ws, { type: 'spec_none' });
+  unwatch(ws);
+  ws.watching = t.id; t.viewers.add(ws); notifyViewers(t);
+  send(ws, { type: 'spec_on', name: t.acct, id: t.id });
+}
+// รายชื่อการต่อสู้ผู้เล่นที่กำลังดูได้ ส่งให้ทุกคนทุก 3 วินาที
+setInterval(() => {
+  const list = [...wss.clients].filter(c => c.id && c.acct && c.duelPeer).map(c => ({ id: c.id, name: c.acct }));
+  const d = JSON.stringify({ type: 'fights', list });
+  for (const c of wss.clients) if (c.id) send(c, d);
+}, 3000);
+
 wss.on('connection', ws => {
   ws.alive = true; ws.id = null; ws.admin = false; ws.tokens = 40; ws.stamp = Date.now();
+  ws.viewers = new Set(); ws.watching = null; ws.duelPeer = null;
   ws.on('pong', () => { ws.alive = true; });
   ws.on('error', () => {});
 
@@ -204,6 +236,8 @@ wss.on('connection', ws => {
       if (m.type === 'payacc') send(ws, { type: 'payget', amount: e.amount }); else if (snd) send(snd, { type: 'payback', amount: e.amount });
       return;
     }
+    if (m.type === 'duel_init' || m.type === 'duel_mv' || m.type === 'duel_sw') return hub.handle(ws, m);
+    if (m.type === 'watch' || m.type === 'unwatch') return handleWatch(ws, m);
     if (m.type === 'adm' && !ws.admin) return;
     if (m.type !== 'pos' && m.type !== 'chat' && m.type !== 'adm' && !DIRECT.has(m.type)) return;
 
@@ -217,7 +251,7 @@ wss.on('connection', ws => {
       const t = byId.get(out.to);
       if (t && t.readyState === 1) return send(t, out);
       // ปลายทางออฟไลน์: เด้งกลับให้ผู้ส่งคืนเหรียญ/แจ้งเตือน
-      if (DIRECT.has(m.type) && !['duelok', 'trade_no'].includes(m.type))
+      if (DIRECT.has(m.type) && !['duelok', 'trade_no', 'duel_mv', 'duel_init', 'duel_res', 'duel_sw'].includes(m.type))
         send(ws, { type: 'bounce', msg: { type: m.type, amount: out.amount || 0 } });
       return;
     }
@@ -225,6 +259,10 @@ wss.on('connection', ws => {
   });
 
   ws.on('close', () => {
+    hub.onClose(ws);
+    unwatch(ws);
+    for (const v of ws.viewers) { v.watching = null; send(v, { type: 'spec_off' }); }
+    if (ws.duelPeer) { const p = byId.get(ws.duelPeer); if (p) p.duelPeer = null; ws.duelPeer = null; }
     if (ws.id && byId.get(ws.id) === ws) { byId.delete(ws.id); broadcast(ws, { type: 'leave', id: ws.id }); }
   });
 });
