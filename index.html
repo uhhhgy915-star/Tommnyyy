@@ -1129,6 +1129,7 @@ function applyAdm(c,a){
  const all=()=>[...G.party,...G.box];
  switch(c){
   case 'coin':G.coins+=a.n;break;
+  case 'wins':G.wins=Math.max(0,Math.min(1e6,Math.floor(a.n)||0));saveNow(true);toast('🏆 จำนวนชนะถูกตั้งเป็น '+G.wins);break;
   case 'sake':if(G.box.length<BOX_MAX)G.box.push(mk(a.si,a.lvl||5));break;
   case 'exp':{const t=all().find(p=>p.si===a.si);if(t){t.exp+=a.n;while(t.exp>=needExp(t.lvl)&&t.lvl<100){t.exp-=needExp(t.lvl);t.lvl++;sfx('levelup');statsOf(t);t.hp=t.maxHp;evolveCheck(t)}}break}
   case 'heal':G.party.forEach(p=>p.hp=p.maxHp);break;
@@ -1151,6 +1152,7 @@ function sendChat(){
  raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,30).forEach(chatLine);
 }
 function chatLine(t){
+ if(t[0]==='/'&&t.includes(';'))return t.split(';').forEach(x=>{x=x.trim();if(x)chatLine(x)});
  if(t[0]!=='/')t=t.slice(0,80);
  if(t[0]!=='/'){
   const s=inHome()?'บ้าน':'โลก';addLog(s,P.name,t);P.msg=t;P.mt=4;mark('chat');netSend({type:'chat',scope:s,text:t,name:P.name});return;
@@ -1162,6 +1164,7 @@ function chatLine(t){
  const need=(k)=>{const si=findSp(a[k]);if(si<0){sysLog('ไม่พบสัตว์ '+a[k]);return -1}return si};
  switch(c){
   case 'COIN':run('coin',{n:+a[0],name:a[1]});break;
+  case 'WINS':run('wins',{n:+a[0],name:a[1]});break;
   case 'SAKE':{const si=need(0);if(si>=0)run('sake',{si,name:a[1],lvl:5});break}
   case 'EXP':{const si=need(1);if(si>=0)run('exp',{n:+a[0],si,name:a[2]});break}
   case 'HEAL':run('heal',{name:a[0]});break;
