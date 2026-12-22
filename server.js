@@ -253,10 +253,11 @@ wss.on('connection', ws => {
 
     if (m.type === 'duel' || m.type === 'trade_req') {   // คูลดาวน์ส่งคำขอ 30 วินาที (กันเครื่องที่แก้ไฟล์ข้ามคูลดาวน์)
       ws.req = ws.req || {}; const t = Date.now();
-      if (t - (ws.req[m.type] || 0) < 29000) return;
+      if (t - (ws.req[m.type] || 0) < 29000) { if (m.type === 'duel') send(ws, { type: 'duel_ack', to: ws.id, ok: false }); return; }
       ws.req[m.type] = t;
     }
     const out = sanitize(m, ws);
+    if (m.type === 'duel' && out.to) send(ws, { type: 'duel_ack', to: ws.id, ok: true });
     if (out.to) {
       const t = byId.get(out.to);
       if (t && t.readyState === 1) {

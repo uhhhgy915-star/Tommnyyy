@@ -564,7 +564,7 @@ function wsConnect(){
  w.onopen=()=>{retry=0;NETOK=true;LBW=-1;hello()};
  w.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(_){return}
   if(!d||typeof d!=='object')return;
-  const sys=['lbs','bounce','payget','payback','kicked'].includes(d.type);
+  const sys=['lbs','bounce','payget','payback','kicked','duel_ack'].includes(d.type);
   if(!sys&&(d.id===PID||!IDRE.test(d.id||'')))return;
   if(typeof d.name==='string')d.name=cleanS(d.name);
   if(typeof d.to==='string'&&!IDRE.test(d.to))return;
@@ -3179,12 +3179,21 @@ NH.bt=m=>{
  else if(m.k==='sw')btSw(d);
 };
 NH.duel_gone=()=>{if(B&&B.duel){toast('อีกฝ่ายออกจากการต่อสู้');endBattle()}};
+// คำชวนที่มาตอนกำลังสู้อยู่ จะเก็บไว้แล้วแสดงหลังจบศึก
+let PENDING_DUEL=null;
+NH.duel_ack=m=>{ if(m.ok===false)toast('ส่งคำชวนไม่ได้ รออีกสักครู่แล้วลองใหม่') };
+const _showDuel=NH.duel;
+NH.duel=m=>{
+ if(B||mode==='battle'){ PENDING_DUEL=m; toast('⚔️ มีคำชวนต่อสู้ รอจบศึกก่อนนะ'); return }
+ _showDuel(m);
+};
 
 function endBattle(){
  if(B&&B.duel){ clearInterval(B.hiT); clearTimeout(B.failT); clearTimeout(B.wt); if(B.oid)netSend({type:'duel_leave',to:B.oid}) }
  B.over=true; G.party.forEach(p=>{p.lastMv=null;p.streak=0;p.weak=0});
  mode='field'; B=null; A.ball=null; Q=[]; cur=null;
  $('msg').textContent='กลับสู่โลกพิกเซล'; showField(); saveNow(true);
+ if(PENDING_DUEL){ const p=PENDING_DUEL; PENDING_DUEL=null; setTimeout(()=>NH.duel(p),600) }
 }
 
 </script></body></html>
