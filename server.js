@@ -10,7 +10,7 @@ const PAGE = ['index.html', 'index_1.html', 'index (1).html', 'pixelgame.html', 
   .map(f => path.join(__dirname, f)).find(f => fs.existsSync(f)) || path.join(__dirname, 'index.html');
 const LB_FILE = path.join(DATA_DIR, 'leaderboard.json');
 const ID = /^[a-z0-9]{1,8}$/;
-const DIRECT = new Set(['duel', 'duelok', 'duel_mv', 'duel_init', 'duel_res', 'duel_sw',
+const DIRECT = new Set(['bt', 'duel', 'duelok',
   'trade_req', 'trade_acc', 'trade_no', 'trade_offer', 'trade_ok', 'trade_fin', 'trade_cancel']);
 
 const clean = (v, n) => String(v == null ? '' : v).replace(/[<>&"'`\\]/g, '').slice(0, n);
@@ -95,7 +95,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'POST' && req.url.startsWith('/api/')) return api(req, res);
   if (req.url === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ ok: true, online: wss.clients.size, disk: !!process.env.DATA_DIR }));
+    return res.end(JSON.stringify({ ok: true, version: '3.0.0', online: wss.clients.size, disk: !!process.env.DATA_DIR }));
   }
   if (req.url.split('?')[0] === '/') {
     return fs.readFile(PAGE, (err, buf) => {
@@ -132,10 +132,7 @@ function sanitize(m, ws) {
       break;
     case 'chat': o.scope = clean(m.scope, 6); o.text = clean(m.text, 120); break;
     case 'duel': o.lead = { si: num(m.lead && m.lead.si), lvl: num(m.lead && m.lead.lvl) }; break;
-    case 'duel_mv': o.mv = num(m.mv); o.ga = num(m.ga); o.sw = !!m.sw; o.mon = small(m.mon); break;
-    case 'duel_init': o.re = !!m.re; o.mon = small(m.mon); break;
-    case 'duel_sw': o.mon = small(m.mon); break;
-    case 'duel_res': o.res = small(m.res); break;
+    case 'bt': o.k = clean(m.k, 8); o.d = small(m.d); break;
     case 'pay': case 'paydecl': o.amount = Math.max(0, Math.min(1e9, num(m.amount))); break;
     case 'trade_offer':
       o.ver = num(m.ver); o.coins = Math.max(0, Math.min(1e9, num(m.coins)));
@@ -263,15 +260,15 @@ wss.on('connection', ws => {
     if (out.to) {
       const t = byId.get(out.to);
       if (t && t.readyState === 1) {
-        if (m.type === 'duel_init') { ws.duelPeer = t.id; t.duelPeer = ws.id; }
-        if (m.type === 'duel_res') {
-          if (out.res && out.res.over) { ws.duelPeer = null; t.duelPeer = null; }
-          spectate(ws, t, out.res);
+        if (m.type === 'bt' && m.k === 'hi') { ws.duelPeer = t.id; t.duelPeer = ws.id; }
+        if (m.type === 'bt' && m.k === 'turn') {
+          if (out.d && out.d.over) { ws.duelPeer = null; t.duelPeer = null; }
+          spectate(ws, t, out.d);
         }
         return send(t, out);
       }
       // ปลายทางออฟไลน์: เด้งกลับให้ผู้ส่งคืนเหรียญ/แจ้งเตือน
-      if (DIRECT.has(m.type) && !['duelok', 'trade_no', 'duel_mv', 'duel_init', 'duel_res', 'duel_sw'].includes(m.type))
+      if (DIRECT.has(m.type) && !['duelok', 'trade_no'].includes(m.type))
         send(ws, { type: 'bounce', msg: { type: m.type, amount: out.amount || 0 } });
       return;
     }

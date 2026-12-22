@@ -194,7 +194,7 @@ function hat(id,hy){
  if(id==9){box('#555',-6,hy-20,4,3);box('#555',2,hy-20,4,3);box('#8ecae6',-5,hy-19,2,1);box('#8ecae6',3,hy-19,2,1)}
  if(id==10){box('#ff9ec4',-7,hy-25,3,3);box('#ffd166',-2,hy-26,3,3);box('#ff9ec4',3,hy-25,3,3)}
 }
-function human(e,L){
+function human(e,L){if(!L)return;
  x.save();x.translate(Math.round(e.x),Math.round(e.y));
  if(L.bt==2)x.scale(.85,.85);
  const f=e.w?Math.floor(T*7)%2:0,dx=e.d==2?-1:e.d==3?1:0,sk=SKINS[L.sk],sh=PAL.sh[L.sh],pa=PAL.pa[L.pa],ha=PAL.ha[L.ha],hy=L.bt==2?-1:0;
@@ -372,7 +372,6 @@ function winBattle(){
  while(p.exp>=needExp(p.lvl)&&p.lvl<100){p.exp-=needExp(p.lvl);p.lvl++;sfx('levelup');statsOf(p);p.hp=p.maxHp;evolveCheck(p);const lv=p.lvl;say(()=>`${p.n} เลื่อนเป็น Lv.${lv}!`,1.2)}
  B.onDone=()=>endBattle();
 }
-function endBattle(){B.over=true;mode='field';B=null;A.ball=null;Q=[];cur=null;$('msg').textContent='กลับสู่โลกพิกเซล';showField();saveNow(true)}
 function throwBall(k){
  if(!B||B.phase!=='input'||G.bag[k]<=0)return;if(!B.wild)return toast('จับสัตว์ของเทรนเนอร์ไม่ได้!');if(G.party.length>=6&&G.box.length>=BOX_MAX)return toast('ทีมและกล่องเต็มแล้ว ปล่อยหรือย้ายตัวก่อน');
  const ball=BALLS[k];G.bag[k]--;B.phase='busy';actHTML('');
@@ -630,24 +629,12 @@ function askPay(id){keypad('💸 จำนวนเหรียญที่จ�
 function acceptDuel(id,si,lvl){DUELOPP=(RP[id]||{}).name||id;DUELID=id;closeModal();netSend({type:'duelok',to:id});startDuel(si,lvl)}
 function acceptPay(eid){netSend({type:'payacc',eid});closeModal()}
 function declineMsg(id,eid){if(eid)netSend({type:'paydecl',eid});closeModal()}
-function sendDuelInit(re){netSend({type:'duel_init',to:DUELID,mon:snap(B.p),re:!!re})}
 // ถ้าการต่อสู้เริ่มไม่ได้ ตรวจว่าเซิร์ฟเวอร์เป็นเวอร์ชันเก่าหรือไม่ แล้วบอกให้ชัดเจน
 function duelFail(){
  fetch('/health').then(r=>r.json()).then(j=>{
-  toast(j.version==='2.1.0'?'เชื่อมต่อการต่อสู้ไม่สำเร็จ':'เซิร์ฟเวอร์ยังเป็นเวอร์ชันเก่า ต้องเปลี่ยน server.js แล้วรัน node server.js ใหม่');
+  toast(j.version==='3.0.0'?'เชื่อมต่อการต่อสู้ไม่สำเร็จ':'เซิร์ฟเวอร์ยังเป็นเวอร์ชันเก่า ต้องเปลี่ยน server.js แล้วรัน node server.js ใหม่');
  }).catch(()=>toast('เชื่อมต่อการต่อสู้ไม่สำเร็จ'));
  endBattle();
-}
-function startDuel(si,lvl){
- setBattleRng(Math.floor(Math.random()*4294967296));
- const alive=G.party.find(p=>p.hp>0);if(!alive)return toast('ทีมหมดแรง');
- B={p:alive,e:mk(si,lvl),wild:false,duel:true,phase:'busy',over:false,onDone:null,caught:false,oid:DUELID,myPick:null,oppPick:null,tmr:null,wt:null,resolving:false,isHost:PID<DUELID,ready:false,oppGa:0,waitSw:false,logBuf:null};
- const me=B;me.initT=setInterval(()=>{if(B!==me||me.ready)return clearInterval(me.initT);sendDuelInit(false)},2000);me.failT=setTimeout(()=>{if(B===me&&!me.ready)duelFail()},20000);sendDuelInit(false);
-  
- Q=[];cur=null;mode='battle';menuOn=false;
- say(()=>`ศึกผู้เล่น! ${B.e.n} Lv.${lvl} ออกมา`,1.2);
- say(()=>`ไป ${B.p.n}!`,1);
- B.onDone=()=>{B.phase='input';showMain()};
 }
 NH.duel=m=>{const l=m.lead||{si:0,lvl:5},si=l.si|0,lv=l.lvl|0;openModal(`<b>⚔️ ${m.name} ชวนต่อสู้!</b><br><small>ตัวหลักของเขา Lv.${lv}</small><br><button onclick="acceptDuel('${m.id}',${si},${lv})">รับคำท้า</button><button onclick="declineMsg('${m.id}')">ปฏิเสธ</button><button onclick="ignoreP('${m.name}')">🚫 ไม่สนใจ</button>`)};
 NH.duelok=m=>{const r=RP[m.id]||{};DUELOPP=r.name||m.id;DUELID=m.id;startDuel(r.lead?r.lead.si|0:0,r.lead?r.lead.lvl|0:5)};
@@ -821,48 +808,8 @@ function hat(id,hy){
 }
 // ---------- เปลี่ยนตัวระหว่างสู้ ----------
 // ---------- การต่อสู้ผู้เล่น: ซิงค์การเลือกท่า (เลือกได้ 30 วินาที) ----------
-function duelPick(mi){
- if(B.myPick!=null)return;
- if(!B.ready)return toast('กำลังซิงค์ข้อมูลการต่อสู้…');
- B.myPick=mi;
- netSend({type:'duel_mv',to:B.oid,mv:mi,ga:G.party.filter(p=>p.hp>0).length});
- if(B.isHost&&B.oppPick!=null&&!B.resolving)return resolveDuel();
- actHTML('<small>⏳ ส่งท่าแล้ว รอคู่ต่อสู้เลือกท่า…</small>');
-}
-function duelEnemy(){
- const i=B.oppPick; B.oppPick=null;
- let em=B.e.mv[i]||B.e.mv[0];
- if(blockedMv(B.e,em)){const f=B.e.mv.find(x=>!blockedMv(B.e,x));if(f)em=f}
- useMv(B.e,em); return em;
-}
-function resolveDuel(){
- const hp=B.myPick, gp=B.oppPick; B.myPick=null; B.oppPick=null; B.logBuf=[];
- clearTimeout(B.tmr); B.tmr=null; clearTimeout(B.wt); B.wt=null;
- B.resolving=true;
- try{
-  if(typeof hp==='object'||typeof gp==='object') resolveSwitchTurn(hp,gp);
-  else { B.oppPick=gp; turn(hp) }
- } finally { B.resolving=false }
-}
 // เทิร์นที่มีการเปลี่ยนตัวอย่างน้อยหนึ่งฝั่ง: ฝั่งที่เปลี่ยนตัวไม่โจมตี สัตว์ที่ลงใหม่โดนท่าของอีกฝั่ง
-function resolveSwitchTurn(hp,gp){
- const hostSw=typeof hp==='object', guestSw=typeof gp==='object';
- B.phase='busy'; actHTML('');
- if(hostSw){ const old=B.p, nw=G.party[hp.sw]; B.p=nw; say(()=>`${old.n} กลับเข้าที่! ไป ${nw.n}!`,1.1) }
- if(guestSw){ const old=B.e; B.e=gp.mon; say(()=>`${old.n} กลับเข้าที่! ไป ${B.e.n}!`,1.1) }
- if(hostSw&&!guestSw){ const em=B.e.mv[gp]||B.e.mv[0]; useMv(B.e,em); doAttack('e',em) }
- else if(guestSw&&!hostSw){ const pm=B.p.mv[hp]; useMv(B.p,pm); doAttack('p',pm) }
- B.onDone=afterTurn;
-}
 // ผู้เล่นกดเปลี่ยนตัวระหว่างศึก: ส่งเป็นท่าหนึ่งของเทิร์น
-function duelSwitch(i,nw){
- if(B.myPick!=null)return;
- if(!B.ready)return toast('กำลังซิงค์ข้อมูลการต่อสู้…');
- B.myPick={sw:i};
- if(B.isHost){ if(B.oppPick!=null)return resolveDuel(); }
- else { B.p=nw; netSend({type:'duel_mv',to:B.oid,sw:true,mon:snap(nw),ga:G.party.filter(p=>p.hp>0).length}) }
- actHTML('<small>⏳ ส่งคำสั่งแล้ว รอคู่ต่อสู้…</small>');
-}
 function startPickTimer(){
  if(B&&B.duel)return;
  if(!B||!B.duel||B.myPick!=null||B.tmr||B.phase!=='input')return;
@@ -874,75 +821,9 @@ function startPickTimer(){
   duelPick(ok<0?0:ok);
  },30000);
 }
-NH.duel_mv=m=>{
- if(!B||!B.duel||!B.isHost||m.id!==B.oid)return;
- if(m.sw){ if(!m.mon||!Array.isArray(m.mon.mv))return; B.oppPick={sw:1,mon:m.mon} }
- else { const i=m.mv|0; if(i<0||i>=B.e.mv.length)return; B.oppPick=i }
- B.oppGa=m.ga|0;
- if(B.myPick!=null&&!B.resolving)resolveDuel();
-};
-var PENDING_INIT=null;
 function duelWin(){G.wins++;say(()=>'🏆 ชนะการต่อสู้!',1.2);B.onDone=()=>endBattle()}
 function snap(x){return JSON.parse(JSON.stringify(x))}
-function afterDuelTurn(){
- if(!B||!B.duel)return;
- const me=B, log=(B.logBuf||[]); B.logBuf=null;
- const hostFaint=B.p.hp<=0, guestFaint=B.e.hp<=0;
- const hostAlive=G.party.filter(p=>p.hp>0).length;
- const guestAlive=(B.oppGa|0)-(guestFaint?1:0);
- const hostLost=hostFaint&&hostAlive===0, guestLost=guestFaint&&guestAlive<=0;
- const over=hostLost&&guestLost?'draw':hostLost?'guest':guestLost?'host':null;
- let hostSw=false;
- if(hostFaint&&!hostLost){
-  const nxt=G.party.find(p=>p.hp>0);
-  const line=`${B.p.n} หมดแรง! ไป ${nxt.n}!`;
-  log.push(line); say(()=>line,1);
-  B.p=nxt; hostSw=true;
- }
- const guestSw=guestFaint&&!guestLost;
- netSend({type:'duel_res',to:B.oid,res:{log,p:snap(B.p),e:snap(B.e),over,gsw:guestSw}});
- if(over){
-  if(over==='host')return duelWin();
-  say(()=>over==='draw'?'เสมอ!':'แพ้การต่อสู้...',1.2); B.onDone=()=>endBattle(); return;
- }
- if(guestSw){
-  B.waitSw=true; actHTML('<small>⏳ รอคู่ต่อสู้เลือกตัวใหม่…</small>');
-  clearTimeout(B.wt);
-  B.wt=setTimeout(()=>{ if(B===me&&B.waitSw){ toast('อีกฝ่ายหลุดการเชื่อมต่อ ยกเลิกการต่อสู้'); endBattle(); } },40000);
-  return;
- }
- if(hostSw){ B.onDone=()=>{B.phase='input';showMain()}; return; }
- B.phase='input'; showMain();
-}
-NH.duel_init=m=>{
- if(!B||!B.duel||!m.mon)return;
- if(!B.ready){B.e=m.mon;B.ready=true;clearInterval(B.initT);clearTimeout(B.failT)}
- if(!m.re)sendDuelInit(true);
-};
-NH.duel_sw=m=>{
- if(!B||!B.duel||!m.mon)return;
- B.e=m.mon;
- if(B.waitSw){B.waitSw=false;clearTimeout(B.wt);B.wt=null;B.phase='input';showMain()}
-};
 NH.duel_gone=()=>{if(B&&B.duel){toast('อีกฝ่ายออกจากการต่อสู้');endBattle()}};
-NH.duel_res=m=>{
- if(!B||!B.duel)return;
- clearTimeout(B.wt); B.wt=null; B.myPick=null;
- if(!m.p||!m.e)return;
- Object.assign(B.p,m.e); B.e=m.p; B.phase='busy';
- (m.log||[]).forEach(l=>{const s=String(l).replace(/[<>&]/g,''); say(()=>s,1)});
- if(m.over){
-  if(m.over==='draw'){say(()=>'เสมอ!',1.2);B.onDone=()=>endBattle();return}
-  const iWin=(m.over==='host'&&B.isHost)||(m.over==='guest'&&!B.isHost);
-  if(iWin)return duelWin();
-  say(()=>'แพ้การต่อสู้...',1.2);B.onDone=()=>endBattle();return;
- }
- if(m.gsw){
-  const nxt=G.party.find(p=>p.hp>0&&p!==B.p);
-  if(nxt){const idx=G.party.indexOf(nxt);B.p=nxt;say(()=>`${nxt.n} ออกสู้แทน!`,1);netSend({type:'duel_sw',to:B.oid,mon:snap(B.p)})}
- }
- B.onDone=()=>{B.phase='input';showMain()};
-};
 function showMain(){if(B&&B.duel&&!B.ready){actHTML('<small>⏳ กำลังซิงค์ข้อมูลการต่อสู้…</small>');setTimeout(()=>{if(B&&B.duel)showMain()},300);return}if(B&&B.duel&&B.waitSw)return;startPickTimer();actHTML(`<button onclick="showFight()">⚔️ สู้</button><button onclick="showSwitch()">🔄 เปลี่ยนตัว</button>${B&&B.duel?'':'<button onclick="showBall()">🎒 แคปซูล</button>'}<button onclick="runAway()" ${B&&B.wild?'':'disabled'}>🏃 หนี</button>`)}
 function showSwitch(){
  const opts=G.party.map((p,i)=>({p,i})).filter(o=>o.p!==B.p&&o.p.hp>0);
@@ -1159,7 +1040,6 @@ function turn(mi){
  say(()=>burnTick(),.7);B.onDone=afterTurn;
 }
 function showFight(){actHTML(B.p.mv.map((m,i)=>{const bl=blockedMv(B.p,m);return `<button ${bl?'disabled':''} onclick="turn(${i})">${m[0]}<small>${bl?blockMsg(m):(MVDESC[m[0]]||m[1]+' · พลัง '+m[2])}</small></button>`}).join('')+`<button onclick="showMain()">ย้อน</button>`)}
-function endBattle(){if(B&&B.duel){clearInterval(B.initT);clearTimeout(B.failT);clearTimeout(B.wt);if(B.oid)netSend({type:'duel_leave',to:B.oid})}B.over=true;G.party.forEach(p=>{p.lastMv=null;p.streak=0;p.weak=0});mode='field';B=null;A.ball=null;Q=[];cur=null;$('msg').textContent='กลับสู่โลกพิกเซล';showField();saveNow(true)}
 
 // ---------- เมืองหิมะ เทรนเนอร์เดินได้ เทรนเนอร์เทพ เลเวลเทรนเนอร์ใหม่ ----------
 const SNOW=[1500,0,900,500];
@@ -2292,7 +2172,7 @@ function openMenu(){
   `<button onclick="menuSave()">💾 บันทึกเกม</button>`+
   `<button onclick="openHowTo()">📖 วิธีเล่น</button>`+
    `<button onclick="closeModal();openFights()">📺 ดูการต่อสู้สด</button>`+
-  `<button onclick="closeModal()">ปิด</button><small style="opacity:.55;font-size:11px;text-align:center">เวอร์ชัน 2.1.0 · ต่อสู้แบบเรียลไทม์</small></div>`);
+  `<button onclick="closeModal()">ปิด</button><small style="opacity:.55;font-size:11px;text-align:center">เวอร์ชัน 3.0.0 · ต่อสู้แบบเรียลไทม์</small></div>`);
 }
 function menuTheme(){cycleTheme();openMenu()}
 function menuSave(){saveNow();toast('บันทึกเกมแล้ว')}
@@ -3158,4 +3038,153 @@ async function cloudStart(){
  enterGame()}   // ไม่มีเซิร์ฟเวอร์ (เปิดไฟล์ตรงๆ) → เล่นในเครื่องได้ตามเดิม
 cloudStart();
 requestAnimationFrame(frame);
+// ===== ระบบต่อสู้ผู้เล่น (เวอร์ชัน 3.0.0) =====
+// ทุกข้อความใช้ type 'bt' แยกด้วย k: hi | pick | turn | sw
+// เจ้าภาพ (ID น้อยกว่า) คำนวณทุกเทิร์นเอง ผู้ท้าส่งแค่ท่า ทั้งสองฝั่งกดได้พร้อมกัน
+function btSend(k,d){netSend({type:'bt',to:B.oid,k,d})}
+function btAlive(){return G.party.filter(p=>p.hp>0).length}
+
+function startDuel(si,lvl){
+ setBattleRng(Math.floor(Math.random()*4294967296));
+ const alive=G.party.find(p=>p.hp>0); if(!alive)return toast('ทีมหมดแรง');
+ B={p:alive,e:mk(si,lvl),wild:false,duel:true,phase:'busy',over:false,onDone:null,caught:false,oid:DUELID,
+    myPick:null,oppPick:null,oppGa:0,isHost:PID<DUELID,ready:false,waitSw:false,logBuf:null,resolving:false,wt:null};
+ const me=B;
+ me.hiT=setInterval(()=>{ if(B!==me||me.ready)return clearInterval(me.hiT); btSend('hi',{mon:snap(me.p),re:false}) },2000);
+ me.failT=setTimeout(()=>{ if(B===me&&!me.ready)duelFail() },20000);
+ btSend('hi',{mon:snap(B.p),re:false});
+ Q=[];cur=null;mode='battle';menuOn=false;
+ say(()=>`ศึกผู้เล่น! ${B.e.n} Lv.${lvl} ออกมา`,1.2);
+ say(()=>`ไป ${B.p.n}!`,1);
+ B.onDone=()=>{B.phase='input';showMain()};
+}
+
+function btHi(d){
+ if(!B||!B.duel||!d.mon)return;
+ if(!B.ready){ B.e=d.mon; B.ready=true; clearInterval(B.hiT); clearTimeout(B.failT) }
+ if(!d.re)btSend('hi',{mon:snap(B.p),re:true});   // ตอบกลับ กันกรณีข้อความแรกหาย
+}
+
+// ท่าของฝั่งตัวเอง: {mv:index} หรือ {sw:index}
+function setPick(p){
+ if(B.myPick!=null)return;
+ B.myPick=p;
+ if(B.isHost){ if(B.oppPick!=null)return resolveTurn() }
+ else btSend('pick',{pick:p,ga:btAlive(),mon:p.sw!=null?snap(B.p):null});
+ actHTML('<small>⏳ ส่งคำสั่งแล้ว รอคู่ต่อสู้…</small>');
+}
+function duelPick(mi){
+ if(!B.ready)return toast('กำลังซิงค์ข้อมูลการต่อสู้…');
+ setPick({mv:mi});
+}
+function duelSwitch(i,nw){
+ if(!B.ready)return toast('กำลังซิงค์ข้อมูลการต่อสู้…');
+ if(!B.isHost)B.p=nw;      // ผู้ท้าเปลี่ยนตัวทันทีบนจอ เจ้าภาพจะยืนยันในเทิร์น
+ setPick({sw:i});
+}
+
+function btPick(d){
+ if(!B||!B.duel||!B.isHost||!d.pick)return;
+ const p=d.pick;
+ if(p.sw!=null){ if(!d.mon||!Array.isArray(d.mon.mv))return; B.oppPick={sw:1,mon:d.mon} }
+ else { const i=p.mv|0; if(i<0||i>=B.e.mv.length)return; B.oppPick={mv:i} }
+ B.oppGa=d.ga|0;
+ if(B.myPick!=null&&!B.resolving)resolveTurn();
+}
+
+function resolveTurn(){
+ const hp=B.myPick, gp=B.oppPick; B.myPick=null; B.oppPick=null; B.logBuf=[];
+ B.resolving=true;
+ try{
+  if(hp.sw==null&&gp.sw==null){ B.oppPick=gp.mv; turn(hp.mv) }
+  else resolveSwitch(hp,gp);
+ } finally { B.resolving=false }
+}
+// เทิร์นที่มีการเปลี่ยนตัว: ฝั่งที่เปลี่ยนไม่โจมตี สัตว์ที่ลงใหม่โดนท่าของอีกฝั่ง
+function resolveSwitch(hp,gp){
+ const hostSw=hp.sw!=null, guestSw=gp.sw!=null;
+ B.phase='busy'; actHTML('');
+ if(hostSw){ const old=B.p, nw=G.party[hp.sw]; B.p=nw; say(()=>`${old.n} กลับเข้าที่! ไป ${nw.n}!`,1.1) }
+ if(guestSw){ const old=B.e; B.e=gp.mon; say(()=>`${old.n} กลับเข้าที่! ไป ${B.e.n}!`,1.1) }
+ if(hostSw&&!guestSw){ const em=B.e.mv[gp.mv]||B.e.mv[0]; useMv(B.e,em); doAttack('e',em) }
+ else if(guestSw&&!hostSw){ const pm=B.p.mv[hp.mv]; useMv(B.p,pm); doAttack('p',pm) }
+ B.onDone=afterTurn;
+}
+function duelEnemy(){
+ const i=B.oppPick; B.oppPick=null;
+ let em=B.e.mv[i]||B.e.mv[0];
+ if(blockedMv(B.e,em)){const f=B.e.mv.find(x=>!blockedMv(B.e,x));if(f)em=f}
+ useMv(B.e,em); return em;
+}
+
+// เจ้าภาพสรุปผลหลังเทิร์น แล้วส่งให้ผู้ท้า
+function afterDuelTurn(){
+ if(!B||!B.duel)return;
+ const log=(B.logBuf||[]); B.logBuf=null;
+ const hostFaint=B.p.hp<=0, guestFaint=B.e.hp<=0;
+ const hostAlive=btAlive();
+ const guestAlive=(B.oppGa|0)-(guestFaint?1:0);
+ const hostLost=hostFaint&&hostAlive===0, guestLost=guestFaint&&guestAlive<=0;
+ const over=hostLost&&guestLost?'draw':hostLost?'guest':guestLost?'host':null;
+ if(hostFaint&&!hostLost){
+  const nxt=G.party.find(p=>p.hp>0), line=`${B.p.n} หมดแรง! ไป ${nxt.n}!`;
+  log.push(line); say(()=>line,1); B.p=nxt;
+ }
+ const guestSw=guestFaint&&!guestLost;
+ btSend('turn',{log,p:snap(B.p),e:snap(B.e),over,gsw:guestSw});
+ if(over){
+  if(over==='host')return duelWin();
+  say(()=>over==='draw'?'เสมอ!':'แพ้การต่อสู้...',1.2); B.onDone=()=>endBattle(); return;
+ }
+ if(guestSw){
+  B.waitSw=true; actHTML('<small>⏳ รอคู่ต่อสู้เลือกตัวใหม่…</small>');
+  clearTimeout(B.wt);
+  B.wt=setTimeout(()=>{ if(B&&B.waitSw){ toast('อีกฝ่ายหลุดการเชื่อมต่อ ยกเลิกการต่อสู้'); endBattle() } },40000);
+  return;
+ }
+ B.phase='input'; B.onDone=()=>{B.phase='input';showMain()};
+ showMain();
+}
+
+// รับผลเทิร์นจากเจ้าภาพ (ฝั่งผู้ท้า)
+function btTurn(d){
+ if(!B||!B.duel||!d.p||!d.e)return;
+ clearTimeout(B.wt); B.wt=null; B.myPick=null;
+ Object.assign(B.p,d.e); B.e=d.p; B.phase='busy';
+ (d.log||[]).forEach(l=>{const s=String(l).replace(/[<>&]/g,'');say(()=>s,1)});
+ if(d.over){
+  if(d.over==='draw'){say(()=>'เสมอ!',1.2);B.onDone=()=>endBattle();return}
+  const iWin=(d.over==='host'&&B.isHost)||(d.over==='guest'&&!B.isHost);
+  if(iWin)return duelWin();
+  say(()=>'แพ้การต่อสู้...',1.2); B.onDone=()=>endBattle(); return;
+ }
+ if(d.gsw){
+  const nxt=G.party.find(p=>p.hp>0&&p!==B.p);
+  if(nxt){ B.p=nxt; say(()=>`${nxt.n} ออกสู้แทน!`,1); btSend('sw',{mon:snap(nxt)}) }
+ }
+ B.onDone=()=>{B.phase='input';showMain()};
+}
+// เจ้าภาพรับตัวใหม่ของผู้ท้าหลังสัตว์ล้ม
+function btSw(d){
+ if(!B||!B.duel||!d.mon)return;
+ B.e=d.mon;
+ if(B.waitSw){ B.waitSw=false; clearTimeout(B.wt); B.wt=null; B.phase='input'; showMain() }
+}
+
+NH.bt=m=>{
+ const d=m.d||{};
+ if(m.k==='hi')btHi(d);
+ else if(m.k==='pick')btPick(d);
+ else if(m.k==='turn')btTurn(d);
+ else if(m.k==='sw')btSw(d);
+};
+NH.duel_gone=()=>{if(B&&B.duel){toast('อีกฝ่ายออกจากการต่อสู้');endBattle()}};
+
+function endBattle(){
+ if(B&&B.duel){ clearInterval(B.hiT); clearTimeout(B.failT); clearTimeout(B.wt); if(B.oid)netSend({type:'duel_leave',to:B.oid}) }
+ B.over=true; G.party.forEach(p=>{p.lastMv=null;p.streak=0;p.weak=0});
+ mode='field'; B=null; A.ball=null; Q=[]; cur=null;
+ $('msg').textContent='กลับสู่โลกพิกเซล'; showField(); saveNow(true);
+}
+
 </script></body></html>
