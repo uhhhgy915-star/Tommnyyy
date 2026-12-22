@@ -635,6 +635,7 @@ function startDuel(si,lvl){
  const alive=G.party.find(p=>p.hp>0);if(!alive)return toast('ทีมหมดแรง');
  B={p:alive,e:mk(si,lvl),wild:false,duel:true,phase:'busy',over:false,onDone:null,caught:false,oid:DUELID,myPick:null,oppPick:null,tmr:null,wt:null,resolving:false,isHost:PID<DUELID,ready:false,oppGa:0,waitSw:false,logBuf:null};
  netSend({type:'duel_init',to:DUELID,team:G.party.slice(0,6).map(snap),active:G.party.indexOf(alive)});
+ const _sb=B;setTimeout(()=>{if(B===_sb&&B.duel&&!B.ready){toast('เชื่อมต่อการต่อสู้ไม่สำเร็จ');endBattle()}},15000);
  
  Q=[];cur=null;mode='battle';menuOn=false;
  say(()=>`ศึกผู้เล่น! ${B.e.n} Lv.${lvl} ออกมา`,1.2);

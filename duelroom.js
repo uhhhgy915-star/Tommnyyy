@@ -33,7 +33,7 @@ module.exports = function createHub(ENG, deps) {
     if (!peer || peer === ws || peer.readyState !== 1 || peer.room) return;
     const team = Array.isArray(m.team) ? m.team.slice(0, 6) : [];
     const ai = Number.isInteger(m.active) ? m.active : -1;
-    const good = team.length >= 1 && team.every(x => checkMon(x, ENG.SPECIES)) && !!team[ai] && team[ai].hp > 0;
+    const good = team.length >= 1 && team.every(x => checkMon(x, ENG)) && !!team[ai] && team[ai].hp > 0;
     if (!good) return reject(ws, peer);
     for (const x of team) x.mv = ENG.SPECIES[x.si].mv.map(v => v.slice());   // ท่าใช้ค่าจากเกมเสมอ ไม่ใช้ค่าที่ส่งมา
     ws.init = { to: peer.id, team, ai };

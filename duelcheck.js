@@ -51,6 +51,13 @@ function loadEngine(pagePath) {
           vmc, { timeout: 3000 });
         return vm.runInContext('B.logBuf', vmc).slice();
       },
+      // ค่าสถิติที่เกมคำนวณเองจากสปีชีส์กับเลเวล (ใช้ statsOf จริงของเกม)
+      refStats(si, lvl, mega) {
+        ctx.__si = si; ctx.__l = lvl; ctx.__mg = !!mega;
+        return vm.runInContext(
+          `(() => { const m = mk(__si, __l); if (__mg) { m.mega = true; statsOf(m); }
+                    return { maxHp: m.maxHp, atk: m.atk, def: m.def, sp: m.sp }; })()`, vmc);
+      },
       blocked(m, i) {
         ctx.__m = m; ctx.__i = i;
         return !!vm.runInContext('blockedMv(__m, __m.mv[__i])', vmc);
@@ -62,11 +69,12 @@ function loadEngine(pagePath) {
   }
 }
 
-// ตรวจว่าค่าสัตว์ 1 ตัวเป็นไปได้ (ขอบเขตกว้างตามที่อธิบายไว้ก่อนหน้า)
-function checkMon(mon, SPECIES) {
-  if (!SPECIES || !mon || typeof mon !== 'object') return false;
+// ตรวจค่าสัตว์ 1 ตัว: ค่าต่ำสุด = statsOf ของเกมเอง (ไม่ปัดเศษหรือสูตรเอง)
+// ค่าสูงสุด = ค่าเมกะ/ตัวโกงของเกม + ส่วนเผื่อ passive 10% และโบนัสคงที่ 200
+function checkMon(mon, ENG) {
+  if (!ENG || !mon || typeof mon !== 'object') return false;
   if (!Number.isInteger(mon.si)) return false;
-  const s = SPECIES[mon.si];
+  const s = ENG.SPECIES[mon.si];
   if (!s) return false;
   const l = mon.lvl;
   if (!Number.isInteger(l) || l < 1 || l > 100) return false;
@@ -74,19 +82,10 @@ function checkMon(mon, SPECIES) {
   if (mon.th !== s.th) return false;
   if (!Array.isArray(mon.mv) || mon.mv.length !== s.mv.length) return false;
   if (mon.mv.some((m, i) => !Array.isArray(m) || m[0] !== s.mv[i][0])) return false;
-  const b = s.b;
-  const base = {
-    maxHp: Math.floor(b[0] * .6 + l * 2.2) + 8,
-    atk: Math.floor(b[1] * .3 + l * .9) + 5,
-    def: Math.floor(b[2] * .3 + l * .9) + 5,
-    sp: Math.floor(b[3] * .3 + l * .8) + 5
-  };
-  const k = 1.2 * 1.1 * 1.5;
+  const lo = ENG.refStats(mon.si, l, false), hi = ENG.refStats(mon.si, l, true);
   for (const st of ['maxHp', 'atk', 'def', 'sp']) {
     const v = mon[st];
-    const mult = k * (st === 'atk' && mon.si === 8 ? 3 : 1);
-    const hi = Math.ceil(base[st] * mult) + 200;
-    if (!Number.isInteger(v) || v < base[st] || v > hi) return false;
+    if (!Number.isInteger(v) || v < lo[st] || v > Math.ceil(hi[st] * 1.1) + 200) return false;
   }
   if (!Number.isInteger(mon.hp) || mon.hp < 0 || mon.hp > mon.maxHp) return false;
   return true;
