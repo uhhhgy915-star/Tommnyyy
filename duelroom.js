@@ -41,8 +41,11 @@ module.exports = function createHub(ENG, deps) {
   function onInit(ws, m) {
     const peer = getPeer(String(m.to));
     if (!peer || peer === ws || peer.readyState !== 1) return reject(ws, null);
-    if (ws.room) cancelRoom(ws.room, 'การต่อสู้เดิมถูกยกเลิก');
-    if (peer.room) cancelRoom(peer.room, 'การต่อสู้เดิมถูกยกเลิก');
+    // ห้องที่เพิ่งสร้างกับคู่นี้ (ไม่เกิน 6 วินาที) คือการส่งซ้ำของศึกเดิม ให้ข้ามไป ห้องที่เก่ากว่านั้นถือว่าค้าง ยกเลิกทิ้ง
+    const dupe = r => !!r && (r.a.ws === peer || r.b.ws === peer) && Date.now() - r.created < 6000;
+    if (ws.room && !dupe(ws.room)) cancelRoom(ws.room, 'การต่อสู้เดิมถูกยกเลิก');
+    if (peer.room && !dupe(peer.room)) cancelRoom(peer.room, 'การต่อสู้เดิมถูกยกเลิก');
+    if (dupe(ws.room) || dupe(peer.room)) return;
     const team = Array.isArray(m.team) ? m.team.slice(0, 6) : [];
     const ai = Number.isInteger(m.active) ? m.active : -1;
     // ท่าใช้ค่าจากเกมเสมอ ไม่ใช้ค่าที่ส่งมา (ทีมที่ส่งมาจึงไม่ต้องมีข้อมูลท่า ทำให้ข้อความเล็กลง)
@@ -60,7 +63,7 @@ module.exports = function createHub(ENG, deps) {
     const room = {
       a: { ws: A, team: A.init.team, ai: A.init.ai, pick: null, wait: false },
       b: { ws: B, team: B.init.team, ai: B.init.ai, pick: null, wait: false },
-      seed: crypto.randomBytes(4).readUInt32LE(0), turn: 0, over: null, timer: null
+      seed: crypto.randomBytes(4).readUInt32LE(0), turn: 0, over: null, timer: null, created: Date.now()
     };
     A.init = null; B.init = null;
     A.room = room; A.side = 'a'; A.duelPeer = B.id;

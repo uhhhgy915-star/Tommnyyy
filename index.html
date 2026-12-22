@@ -630,11 +630,12 @@ function askPay(id){keypad('💸 จำนวนเหรียญที่จ�
 function acceptDuel(id,si,lvl){DUELOPP=(RP[id]||{}).name||id;DUELID=id;closeModal();netSend({type:'duelok',to:id});startDuel(si,lvl)}
 function acceptPay(eid){netSend({type:'payacc',eid});closeModal()}
 function declineMsg(id,eid){if(eid)netSend({type:'paydecl',eid});closeModal()}
+function sendDuelInit(){const al=G.party.find(p=>p.hp>0);netSend({type:'duel_init',to:DUELID,team:G.party.slice(0,6).map(p=>({si:p.si,n:p.n,th:p.th,lvl:p.lvl,hp:p.hp,maxHp:p.maxHp,atk:p.atk,def:p.def,sp:p.sp,mega:!!p.mega,st:p.st||null})),active:G.party.indexOf(al)})}
 function startDuel(si,lvl){
  setBattleRng(Math.floor(Math.random()*4294967296));
  const alive=G.party.find(p=>p.hp>0);if(!alive)return toast('ทีมหมดแรง');
  B={p:alive,e:mk(si,lvl),wild:false,duel:true,phase:'busy',over:false,onDone:null,caught:false,oid:DUELID,myPick:null,oppPick:null,tmr:null,wt:null,resolving:false,isHost:PID<DUELID,ready:false,oppGa:0,waitSw:false,logBuf:null};
- netSend({type:'duel_init',to:DUELID,team:G.party.slice(0,6).map(p=>({si:p.si,n:p.n,th:p.th,lvl:p.lvl,hp:p.hp,maxHp:p.maxHp,atk:p.atk,def:p.def,sp:p.sp,mega:!!p.mega,st:p.st||null})),active:G.party.indexOf(alive)});
+ sendDuelInit();const _sb2=B;setTimeout(()=>{if(B===_sb2&&B.duel&&!B.ready)sendDuelInit()},4000);
  const _sb=B;setTimeout(()=>{if(B===_sb&&B.duel&&!B.ready){toast('เชื่อมต่อการต่อสู้ไม่สำเร็จ');endBattle()}},15000);
  
  Q=[];cur=null;mode='battle';menuOn=false;
@@ -643,7 +644,7 @@ function startDuel(si,lvl){
  B.onDone=()=>{B.phase='input';showMain()};
 }
 NH.duel=m=>{const l=m.lead||{si:0,lvl:5},si=l.si|0,lv=l.lvl|0;openModal(`<b>⚔️ ${m.name} ชวนต่อสู้!</b><br><small>ตัวหลักของเขา Lv.${lv}</small><br><button onclick="acceptDuel('${m.id}',${si},${lv})">รับคำท้า</button><button onclick="declineMsg('${m.id}')">ปฏิเสธ</button><button onclick="ignoreP('${m.name}')">🚫 ไม่สนใจ</button>`)};
-NH.duelok=m=>{const r=RP[m.id];if(r&&r.lead){DUELOPP=r.name||m.id;DUELID=m.id;startDuel(r.lead.si|0,r.lead.lvl|0)}};
+NH.duelok=m=>{const r=RP[m.id]||{};DUELOPP=r.name||m.id;DUELID=m.id;startDuel(r.lead?r.lead.si|0:0,r.lead?r.lead.lvl|0:5)};
 NH.pay=m=>{const n=m.amount|0;if(n<=0||!/^[a-f0-9]{12}$/.test(m.eid))return;openModal(`<b>💸 ${m.name} โอนให้คุณ 🪙${n}</b><br><button onclick="acceptPay('${m.eid}')">รับเงิน</button><button onclick="declineMsg('${m.id}','${m.eid}')">ปฏิเสธ</button>`)};
 NH.payget=m=>{const n=m.amount|0;if(n>0){G.coins+=n;toast('🪙'+n+' เข้ากระเป๋าแล้ว');saveNow(true)}};
 NH.kicked=()=>{NOREC=true;toast('บัญชีนี้เข้าสู่ระบบจากที่อื่นแล้ว')};
