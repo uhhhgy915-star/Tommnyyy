@@ -126,11 +126,19 @@ const SP=[
 {n:'คุโรนิน',th:'น้ำ',b:[72,95,67,122],sh:['#1c3d7a','#f4a261','drop'],mv:[['ดาบน้ำ','น้ำ',80,95],['ลูกน้ำ','น้ำ',90,90],['จู่โจม','เงา',70,100]]},
 {n:'เรเซีย',th:'มังกร',b:[105,150,90,95],sh:['#2e8b57','#ffd23f','bolt'],mv:[['พ่นสายฟ้า','ไฟฟ้า',95,90],['หางฟาด','มังกร',90,95],['พายุบิน','มังกร',100,85]]},
 {n:'ไซเอ็นทรา',th:'จิต',b:[106,110,90,130],sh:['#c0a0ff','#5a3d8a','ghost'],mv:[['คลื่นจิต','จิต',90,100],['ฝันร้าย','จิต',100,90],['แรงจิต','จิต',120,80],['สลายพลัง','ปกติ',80,95],['เกราะจิต','จิต',84,100]]},
-{n:'มิวนิ',th:'จิต',b:[100,100,100,100],sh:['#ff7eb9','#ffd6ea','squirrel'],mv:[['ฝันร้าย','จิต',70,100],['คลื่นจิต','จิต',90,95],['ท่าแปลกประหลาด','ปกติ',60,100],['เขตพลัง','จิต',80,90],['ปาฏิหาริย์','ปกติ',90,85]]},
+{n:'มิวนิ',th:'จิต',b:[100,100,100,100],sh:['#ff7eb9','#ffd6ea','squirrel'],mv:[['ฝันร้าย','จิต',70,100],['คลื่นจิต','จิต',90,95],['ท่าแปลกประหลาด','ปกติ',115,100],['เขตพลัง','จิต',80,90],['ปาฏิหาริย์','ปกติ',90,85]]},
 {n:'โซรัค',th:'เงา',b:[40,65,40,65],evo:[30,43],sh:['#2b2d42','#ff5a8a','ghost'],mv:[['ลูบเงา','เงา',40,100],['ควันตา','เงา',50,95],['ข่วน','ปกติ',35,100]]},
-{n:'โซโรอาร์ค',th:'เงา',b:[60,105,70,105],sh:['#1a1a2e','#ff5a8a','ghost'],mv:[['เขี้ยวเงา','เงา',80,95],['ลูบเงา','เงา',70,100],['ปลุกฝัน','จิต',90,90]]}
+{n:'โซโรอาร์ค',th:'เงา',b:[60,105,70,105],sh:['#1a1a2e','#ff5a8a','ghost'],mv:[['เขี้ยวเงา','เงา',80,95],['ลูบเงา','เงา',70,100],['ปลุกฝัน','จิต',90,90]]},
+{n:'มาชาล่า',th:'มืด',b:[56,60,50,58],sh:['#3b2466','#c4b5fd','mari'],mv:[['เงากระซิบ','มืด',40,100],['ซุกมืด','มืด',55,95],['กัดมืด','มืด',65,90],['ข่วน','ปกติ',35,100]]},
+{n:'นารี',th:'มืด',b:[52,50,56,64],sh:['#1f1b3a','#f9a8d4','nari'],mv:[['ระบำมืด','มืด',40,100],['กระซิบดำ','มืด',55,95],['เงาพราง','มืด',60,90],['ชนพุ่ง','ปกติ',35,100]]},
+{n:'กิวกิ้ว',th:'มืด',b:[60,52,54,50],sh:['#2a2440','#facc15','kiki'],mv:[['กิ้วกลืน','มืด',40,100],['ตีคู่มืด','มืด',55,95],['เกลียวมืด','มืด',65,90],['กระโดด','ปกติ',35,100]]},
+{n:'กิวยู',th:'มืด',b:[50,62,48,66],sh:['#44304d','#fb7185','kiyu'],mv:[['ขยับมืด','มืด',45,100],['ตะปูดำ','มืด',60,95],['ดำนรก','มืด',167,55],['ตบปิด','ปกติ',35,100]]},
+{n:'สปิงด้า',th:'แสง',b:[54,56,58,60],sh:['#fde68a','#f59e0b','spin'],mv:[['แสงหมุน','แสง',45,100],['เข็มแสง','แสง',60,95],['ดาวตกแสง','แสง',70,90],['พุ่งชน','ปกติ',35,100]]},
+{n:'ไซเอ้า',th:'แสง',b:[50,58,52,70],sh:['#fff7d6','#fb923c','saio'],mv:[['กระพริบแสง','แสง',40,100],['หางแสง','แสง',55,95],['คมแสง','แสง',65,90],['ป้องกันตาย','แสง',0,100]]},
+{n:'เซ',th:'แสง',b:[62,48,60,46],sh:['#fef9c3','#60a5fa','se'],mv:[['คลื่นแสง','แสง',40,100],['ลูกแก้วแสง','แสง',60,95],['ระลอกแสง','แสง',65,90],['ฮีลครึ่ง','แสง',0,100]]},
+{n:'แวนี่',th:'แสง',b:[58,46,54,56],sh:['#fef3c7','#f472b6','vanie'],mv:[['กระพริบรัก','แสง',40,100],['หัวใจแสง','แสง',55,95],['ดาวน้อย','แสง',70,90],['ฮีลเต็ม','แสง',0,100]]}
 ];
-const STRONG={ไฟ:['พืช'],น้ำ:['ไฟ','หิน'],พืช:['น้ำ','หิน'],ไฟฟ้า:['น้ำ'],หิน:['ไฟ','ไฟฟ้า'],เงา:['ปกติ','เงา'],ปกติ:[],จิต:['ต่อสู้'],ต่อสู้:['ปกติ','หิน','ความเย็น'],มังกร:['มังกร'],ความเย็น:['พืช','มังกร']};
+const STRONG={แสง:['มืด','ความเย็น'],มืด:['จิต'],ไฟ:['พืช'],น้ำ:['ไฟ','หิน'],พืช:['น้ำ','หิน'],ไฟฟ้า:['น้ำ'],หิน:['ไฟ','ไฟฟ้า'],เงา:['ปกติ','เงา'],ปกติ:[],จิต:['ต่อสู้'],ต่อสู้:['ปกติ','หิน','ความเย็น'],มังกร:['มังกร'],ความเย็น:['พืช','มังกร']};
 const effOf=(a,d)=>STRONG[a].includes(d)?2:(STRONG[d].includes(a)?.5:1);
 const needExp=l=>l*25;
 const FX={'เถาพันธนาการ':['slow',3],'ฝนสปอร์':['para',2],'กระโดดเผา':['burn',3],'ควันบด':['slow',3],'คลื่นตี':['slow',2],'ช็อตเบา':['para',2],'ขนพัด':['heal',.2],'กระแทกกลม':['slow',2],'ลูบเงา':['burn',3],'ความเย็นหลอน':['slow',3],'เสียงกระซิบ':['para',2],'หินกลิ้ง':['para',2],'กระแทกดิน':['slow',2],'ไฟลุก':['burn',3],'เปลวนรก':['burn',3],'คลื่นไฟ':['burn',2]};
@@ -149,6 +157,33 @@ function spr(sh,cx,cy,S=3){
  if(k==='drop'){P(-7,-7,14,12,bc);P(-2,-11,4,4,bc);P(-10,-2,3,4,bc);P(7,-2,3,4,bc);P(-4,2,8,4,ac);eyes()}
  if(k==='bolt'){P(-8,-6,16,12,bc);P(-9,-12,4,7,bc);P(5,-12,4,7,bc);P(-9,-13,4,2,ac);P(5,-13,4,2,ac);P(7,4,6,2,bc);eyes();P(-2,3,4,1,'#222')}
  if(k==='puff'){P(-9,-7,18,13,bc);P(-10,-11,4,4,ac);P(6,-11,4,4,ac);P(-6,1,3,2,ac);P(3,1,3,2,ac);eyes();P(-2,3,4,1,'#222')}
+ if(k==='mari'){const Q=(a,b,w,h,c)=>P(a,b,w,h,c);
+  Q(-7,-6,14,12,bc); Q(-9,-3,18,7,bc); Q(-7,-11,3,5,bc); Q(4,-11,3,5,bc); Q(-6,-10,1,3,ac); Q(5,-10,1,3,ac);
+  Q(-4,-3,3,4,'#fff'); Q(2,-3,3,4,'#fff'); Q(-3,-1,1,2,'#0f172a'); Q(3,-1,1,2,'#0f172a'); Q(-2,3,4,1,'#0f172a');
+  Q(7,4,4,2,bc); Q(9,2,2,3,bc); Q(-6,6,4,2,bc); Q(2,6,4,2,bc); }
+ if(k==='nari'){const Q=(a,b,w,h,c)=>P(a,b,w,h,c);
+  Q(-6,-9,12,10,bc); Q(-7,-10,14,2,bc); Q(-8,1,16,4,bc); Q(-8,5,4,3,bc); Q(-2,5,4,3,bc); Q(4,5,4,3,bc);
+  Q(-4,-5,2,3,'#fff'); Q(2,-5,2,3,'#fff'); Q(-5,-1,2,1,ac); Q(4,-1,2,1,ac); Q(6,-10,3,2,ac); }
+ if(k==='kiki'){const Q=(a,b,w,h,c)=>P(a,b,w,h,c);
+  Q(-8,-8,16,14,bc); Q(-10,-4,20,8,bc); Q(0,-12,1,3,bc); Q(-1,-13,3,1,ac);
+  Q(-5,-4,3,3,ac); Q(2,-4,3,3,ac); Q(-2,2,4,1,'#fff'); Q(-7,6,4,3,bc); Q(3,6,4,3,bc); }
+ if(k==='kiyu'){const Q=(a,b,w,h,c)=>P(a,b,w,h,c);
+  Q(-6,-14,3,8,bc); Q(3,-14,3,8,bc); Q(-5,-12,1,5,ac); Q(4,-12,1,5,ac);
+  Q(-8,-6,16,12,bc); Q(-7,6,14,4,bc); Q(-5,-2,3,3,'#fff'); Q(2,-2,3,3,'#fff');
+  Q(0,2,2,1,ac); Q(-7,2,2,2,ac); Q(5,2,2,2,ac); }
+ if(k==='spin'){const Q=(a,b,w,h,c)=>P(a,b,w,h,c);
+  Q(-6,-6,12,12,bc); Q(-1,-11,2,4,ac); Q(-1,7,2,4,ac); Q(-11,-1,4,2,ac); Q(7,-1,4,2,ac);
+  Q(-4,-3,2,3,'#78350f'); Q(2,-3,2,3,'#78350f'); Q(-5,1,2,1,ac); Q(4,1,2,1,ac); Q(-1,3,2,1,'#78350f'); }
+ if(k==='saio'){const Q=(a,b,w,h,c)=>P(a,b,w,h,c);
+  Q(-7,-5,14,10,bc); Q(-7,-11,3,6,ac); Q(4,-11,3,6,ac); Q(-6,-10,1,4,bc); Q(5,-10,1,4,bc);
+  Q(7,0,5,3,ac); Q(10,-1,2,2,bc); Q(-4,-2,2,3,'#1e293b'); Q(2,-2,2,3,'#1e293b'); Q(-1,2,2,1,'#1e293b'); Q(-6,5,12,4,bc); }
+ if(k==='se'){const Q=(a,b,w,h,c)=>P(a,b,w,h,c);
+  Q(-6,-13,12,2,ac); Q(-7,-8,14,13,bc); Q(-11,-4,4,6,ac); Q(7,-4,4,6,ac);
+  Q(-4,-3,3,1,'#1e293b'); Q(2,-3,3,1,'#1e293b'); Q(-5,0,2,1,ac); Q(-1,2,2,1,'#1e293b'); Q(-5,5,3,2,bc); Q(2,5,3,2,bc); }
+ if(k==='vanie'){const Q=(a,b,w,h,c)=>P(a,b,w,h,c);
+  Q(-6,-13,3,8,bc); Q(3,-13,3,8,bc); Q(-5,-11,1,5,ac); Q(4,-11,1,5,ac);
+  Q(-8,-6,16,13,bc); Q(-5,-2,3,4,'#1e293b'); Q(2,-2,3,4,'#1e293b'); Q(-5,-2,1,1,'#fff'); Q(2,-2,1,1,'#fff');
+  Q(5,-9,4,3,ac); Q(6,-8,2,1,'#fff'); Q(-7,1,2,1,ac); Q(5,1,2,1,ac); Q(-1,3,2,1,'#1e293b'); }
  if(k==='moon'){
   const f=Math.floor(performance.now()/160)%4, dy=[0,-1,0,1][f], Q=(a,b,w,h,c)=>P(a,b+dy,w,h,c);
   Q(-7,-10,14,14,bc); Q(-9,-7,18,9,bc); Q(-5,-12,10,2,bc);
@@ -418,10 +453,10 @@ function drawBattle(){const sx=A.sh>0?(Math.random()-.5)*10:0,sy=A.sh>0?(Math.ra
 function hpBox(m,bx,by,mine){x.fillStyle='#fff';x.strokeStyle='#2b4a3a';x.lineWidth=2;x.fillRect(bx,by,150,40);x.strokeRect(bx,by,150,40);x.fillStyle='#2b4a3a';x.font='bold 13px sans-serif';x.textAlign='left';x.fillText(`${m.n}  Lv.${m.lvl}`,bx+8,by+15);if(m.st){x.textAlign='right';x.fillText(LBL[m.st.k].split(' ')[0],bx+142,by+15);x.textAlign='left'}const r=m.hp/m.maxHp;x.fillStyle='#e5f3ea';x.fillRect(bx+8,by+22,134,8);x.fillStyle=r>.5?'#4cb887':r>.2?'#f4c430':'#e4572e';x.fillRect(bx+8,by+22,134*r,8);if(mine){x.font='11px sans-serif';x.fillText(`${m.hp}/${m.maxHp}`,bx+8,by+37)}}
 
 // ---------- ระบบใหม่: วิวัฒนาการ จุดรักษา หีบลับ อีเว้นท์ เทรนเนอร์ ----------
-function markDex(si,caught){if(!G.dex.includes(si))G.dex.push(si);if(caught&&!G.dex.includes(100+si))G.dex.push(100+si)}
+function markDex(si,caught){if(!G.dex.includes(si))G.dex.push(si);if(caught&&!G.dex.includes(1000+si))G.dex.push(1000+si)}
 function openDex(){
- const seenN=SP.filter((_,i)=>G.dex.includes(i)).length,capN=SP.filter((_,i)=>G.dex.includes(100+i)).length;
- const rows=SP.map((s,i)=>{const seen=G.dex.includes(i),c=G.dex.includes(100+i);return `<div class="rw"><span>#${String(i+1).padStart(2,'0')} ${seen?s.n:'???'}</span><small>${seen?s.th+' · '+(c?'✅ จับแล้ว':'👁️ เจอแล้ว'):'ยังไม่เคยเจอ'}</small></div>`}).join('');
+ const seenN=SP.filter((_,i)=>G.dex.includes(i)).length,capN=SP.filter((_,i)=>G.dex.includes(1000+i)).length;
+ const rows=SP.map((s,i)=>{const seen=G.dex.includes(i),c=G.dex.includes(1000+i);return `<div class="rw"><span>#${String(i+1).padStart(2,'0')} ${seen?s.n:'???'}</span><small>${seen?s.th+' · '+(c?'✅ จับแล้ว':'👁️ เจอแล้ว'):'ยังไม่เคยเจอ'}</small></div>`}).join('');
  openModal(`<b>📖 โปเกม่อนป่า (Pokédex)</b><br><small>เจอแล้ว ${seenN}/${SP.length} · จับแล้ว ${capN}/${SP.length}</small><br>${rows}<br><button onclick="closeModal()">ปิด</button>`);
 }
 let EV=null,CHEST=null,CHEST2=null;
@@ -574,7 +609,7 @@ function wsConnect(){
  w.onopen=()=>{retry=0;NETOK=true;LBW=-1;hello()};
  w.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(_){return}
   if(!d||typeof d!=='object')return;
-  const sys=['lbs','bounce','payget','payback','kicked','duel_ack'].includes(d.type);
+  const sys=['lbs','bounce','payget','payback','kicked','duel_ack','fights','viewers','spec','spec_on','spec_off','spec_none','duel_gone'].includes(d.type);
   if(!sys&&(d.id===PID||!IDRE.test(d.id||'')))return;
   if(typeof d.name==='string')d.name=cleanS(d.name);
   if(typeof d.to==='string'&&!IDRE.test(d.to))return;
@@ -629,10 +664,9 @@ function kp(k){if(k==='⌫'){KEYBUF=KEYBUF.slice(0,-1);return showKeypad()}if(k=
 function nearRemote(){let best=null,bd=40;for(const id in RP){const r=RP[id];if(IGN.has(r.name))continue;const d=Math.hypot(r.x-P.x,r.y-P.y);if(d<bd){bd=d;best=[id,r]}}return best}
 function act(){
  if(mode!=='field'||menuOn)return;
- const nr=nearRemote();if(nr)return openSocial(nr[0],nr[1]);
  if(CHEST&&Math.hypot(P.x-CHEST.x,P.y-CHEST.y)<30)return openChest(1);if(CHEST2&&Math.hypot(P.x-CHEST2.x,P.y-CHEST2.y)<30)return openChest(2);
  if(xtraAct())return;const t5=T5.find(a=>!a.done&&Math.hypot(P.x-a.x,P.y-a.y)<34);if(t5)return openT5(T5.indexOf(t5));const adv=ADV.find(a=>!a.done&&Math.hypot(P.x-a.x,P.y-a.y)<34);if(adv)return openAdv(ADV.indexOf(adv));if(SUPER.active&&Math.hypot(P.x-SUPER.x,P.y-SUPER.y)<34)return openSuper();const t=TRN.find(t=>Math.hypot(P.x-t.x,P.y-t.y)<34);if(t)return openTrainer(t.i);
- const z=zoneNear();if(z)z.f()}
+ const z=zoneNear();if(z)return z.f();const nr=nearRemote();if(nr)return openSocial(nr[0],nr[1])}
 function openSocial(id,r){openModal(`<b>👥 ${r.name}</b><br><small>${r.lead?'ตัวหลัก Lv.'+r.lead.lvl:'ยังไม่มีสัตว์ประหลาด'}</small><br><button onclick="askDuel('${id}')">⚔️ ชวนต่อสู้</button><button onclick="askPay('${id}')">💸 โอนเงิน</button><br><button onclick="closeModal()">ปิด</button>`)}
 function askDuel(id){if(!G.party.some(p=>p.hp>0))return toast('ทีมหมดแรง');const L=G.party[0];if(!reqCool('duel'))return;netSend({type:'duel',to:id,name:P.name,lead:{si:L.si,lvl:L.lvl}});REQCD.duel=Date.now()+30000;closeModal();toast('ส่งคำชวนแล้ว รอการตอบรับ')}
 function askPay(id){keypad('💸 จำนวนเหรียญที่จะโอน',v=>{if(v<=0)return toast('จำนวนไม่ถูกต้อง');if(v>G.coins)return toast('เหรียญไม่พอ');G.coins-=v;netSend({type:'pay',to:id,name:P.name,amount:v});toast('ส่งคำขอโอน 🪙'+v+' แล้ว (หักจากกระเป๋าไว้ก่อน)')})}
@@ -662,7 +696,7 @@ function openTeam(){
 // ---------- พิพิธภัณฑ์: ค่าพื้นฐานของสายพันธุ์ + เลือกเลเวลดูค่า ----------
 let MUSEUM_LV=5;
 let MUSEUM_TAB='dex';
-const TYPE_COL={'ไฟ':'#ff7043','น้ำ':'#42a5f5','พืช':'#66bb6a','ไฟฟ้า':'#e0b800','หิน':'#a1887f','เงา':'#7e57c2','ปกติ':'#9e9e9e','จิต':'#ec407a','ต่อสู้':'#ef5350','มังกร':'#5c6bc0','ความเย็น':'#26c6da'};
+const TYPE_COL={'แสง':'#fde047','มืด':'#312e81','ไฟ':'#ff7043','น้ำ':'#42a5f5','พืช':'#66bb6a','ไฟฟ้า':'#e0b800','หิน':'#a1887f','เงา':'#7e57c2','ปกติ':'#9e9e9e','จิต':'#ec407a','ต่อสู้':'#ef5350','มังกร':'#5c6bc0','ความเย็น':'#26c6da'};
 const MUSEUM_TOP=[["เงาอมตะ",98.4],["ไซเอ็นทรา",96.7],["มังกรแก้ว",95.3],["แมวราตรี",94.0],["เรเซีย",93.3],["หลินหลิน",91.6],["เพชรน้ำแข็ง",87.9],["ราชาจันทร์ดำ",87.8],["ฟลาเมโร",87.1],["มิวนิ",83.0],["เงาพระจันทร์",82.4],["มังกรอ้วน",81.9]];
 const tchip=t=>`<span style="display:inline-block;padding:1px 8px;border-radius:999px;background:${TYPE_COL[t]||'#999'};color:#fff;font-size:10px;margin:1px">${t}</span>`;
 function museumUI(){
@@ -677,10 +711,10 @@ function museumUI(){
    if(!G.dex.includes(i))return '';
    const mm=mk(i,L),hp=mm.maxHp,atk=mm.atk,def=mm.def,sp=mm.sp;
    return `<div style="background:var(--pn);border:2px solid var(--bd);border-radius:14px;padding:8px;text-align:left">`+
-    `<div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b style="font-size:13px">${s.n}</b>${tchip(s.th)}</div>`+
+    `<div style="display:flex;justify-content:space-between;align-items:center;gap:4px"><b style="font-size:13px">${s.n}</b>${tchip(s.th)}</div>`+`<img src="${spDataURL(i)}" width="48" height="48" style="image-rendering:pixelated;display:block;margin:4px auto">`+
     `<div style="display:grid;grid-template-columns:44px 1fr;gap:3px 6px;align-items:center;font-size:10px;margin-top:6px">`+
     `<span>HP ${hp}</span>${bar(hp)}<span>ATK ${atk}</span>${bar(atk)}<span>DEF ${def}</span>${bar(def)}<span>SPD ${sp}</span>${bar(sp)}</div>`+
-    `<div style="font-size:10px;opacity:.8;margin-top:6px">${s.mv.map(m=>m[0]).join(' · ')}</div></div>`;
+    `<div style="font-size:10px;opacity:.8;margin-top:6px">${evoTxt(s)}</div>`+`<div style="font-size:10px;opacity:.8;margin-top:4px">${s.mv.map(m=>m[0]).join(' · ')}</div></div>`;
   }).join('');
   body=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${cards||'<small>ยังไม่มีสัตว์ในพิพิธภัณฑ์</small>'}</div>`;
  } else if(MUSEUM_TAB==='type'){
@@ -857,7 +891,7 @@ const NM={
  ลมใบมีด:['ลมใบมีด','พืช',55,95],คลื่นหนีบ:['คลื่นหนีบ','น้ำ',70,90],งูกัดไฟ:['งูกัดไฟ','ไฟ',60,95],
  ประกายเงา:['ประกายเงา','เงา',65,90],ลำแสงจิต:['ลำแสงจิต','จิต',85,85],หมัดภูเขา:['หมัดภูเขา','ต่อสู้',80,90],
  พายุหิมะ:['พายุหิมะ','ความเย็น',75,90],ดาวตก:['ดาวตก','ปกติ',90,80],ผนึกมังกร:['ผนึกมังกร','มังกร',80,90],
- ฮีลลิ่งแสง:['ฮีลลิ่งแสง','ปกติ',0,100],ช็อตแสง:['ช็อตแสง','ไฟฟ้า',50,100],
+ ฮีลลิ่งแสง:['ฮีลลิ่งแสง','ปกติ',15,100],ช็อตแสง:['ช็อตแสง','ไฟฟ้า',50,100],
  ดูดพลังอมตะ:['ดูดพลังอมตะ','เงา',95,95],กลืนกินเงา:['กลืนกินเงา','เงา',110,85],ดาวดับ:['ดาวดับ','ปกติ',120,80]
 };
 const NEW=[
@@ -1512,7 +1546,7 @@ function lbUI(){
 }
 function statsUI(){
  lbSave();const all=lbRank();const rank=all.findIndex(r=>r.name===P.name)+1;const top=all[0];
- const seenN=SP.filter((_,i)=>G.dex.includes(i)).length,capN=SP.filter((_,i)=>G.dex.includes(100+i)).length;
+ const seenN=SP.filter((_,i)=>G.dex.includes(i)).length,capN=SP.filter((_,i)=>G.dex.includes(1000+i)).length;
  openModal(`<b>📊 สถิติของ ${P.name}</b><br>`+[
   ['🏆 ชนะทั้งหมดของคุณ',G.wins],['🥇 อันดับในลีดเดอร์บอร์ด',rank?'#'+rank:'-'],
   ['📖 เจอ / จับได้',seenN+' / '+capN],['📈 วินเรต (ชนะ/แพ้ทุกการต่อสู้)',WRT()]
@@ -2196,7 +2230,7 @@ const HOWTO_HTML="<b>1.</b> ใช้ปุ่มลูกศรหรือจ�
 
 // ===== แผนที่ + นำทาง (มีจุดจางๆนำทาง) =====
 let NAV=null;const NAV_STEP=8;
-function navFree(gx,gy){return !hit(gx*NAV_STEP+NAV_STEP/2,gy*NAV_STEP+NAV_STEP/2)}
+function navFree(gx,gy){const cx=gx*NAV_STEP+NAV_STEP/2,cy=gy*NAV_STEP+NAV_STEP/2;return !hit(cx,cy)&&!hit(cx+10,cy)&&!hit(cx-10,cy)&&!hit(cx,cy+10)&&!hit(cx,cy-10)}
 function navPath(sx,sy,tx,ty){
  const W=Math.ceil(WW/NAV_STEP),H=Math.ceil(WH/NAV_STEP);
  const id=(gx,gy)=>gy*W+gx;
@@ -2227,7 +2261,7 @@ const MAPZ=[];
 function zoneCenter(z){return [z.r[0]+z.r[2]/2,z.r[1]+z.r[3]/2]}
 function inZone(z){return P.x>z.r[0]-14&&P.x<z.r[0]+z.r[2]+14&&P.y>z.r[1]-14&&P.y<z.r[1]+z.r[3]+14}
 function navTo(z){
- const [tx,ty]=zoneCenter(z);
+ const [tx,ty]=zoneTarget(z);
  const path=navPath(P.x,P.y,tx,ty);
  if(!path||!path.length){toast('หาทางไปไม่เจอ');return}
  NAV={z,path,i:0,stuck:0};
@@ -2242,14 +2276,14 @@ function navStep(dt){
  if(inZone(N.z)){navHide();toast('ถึงแล้ว: '+N.z.n+' · กด E');return}
 
  while(N.i<N.path.length&&Math.hypot(N.path[N.i][0]-P.x,N.path[N.i][1]-P.y)<5)N.i++;
- if(N.i>=N.path.length){const [tx,ty]=zoneCenter(N.z);N.path=[[tx,ty]];N.i=0}
+ if(N.i>=N.path.length){ const np=navPath(P.x,P.y,...zoneTarget(N.z)); N.rp=(N.rp|0)+1; if(np&&np.length&&N.rp<=6){N.path=np;N.i=0}else{N.path=[[P.x,P.y]];N.i=0} }
  const [tx,ty]=N.path[N.i];
  const dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy)||1;
  const sp=Math.min(1.4*60*dt*(inSnowZ(P)?.85:1),d);
  const ox=P.x,oy=P.y;
  mv(P,dx/d*sp,dy/d*sp);
  if(Math.hypot(P.x-ox,P.y-oy)>.01){TRAIL.unshift([P.x,P.y]);if(TRAIL.length>120)TRAIL.pop()}
- if(Math.hypot(P.x-ox,P.y-oy)<.05){N.stuck+=dt;if(N.stuck>1.5){navCancel();toast('ทางตัน ยกเลิกการเดินทาง')}}
+ if(Math.hypot(P.x-ox,P.y-oy)<.05){N.stuck+=dt;if(N.stuck>1.5){ if((N.rp|0)<6){N.rp=(N.rp|0)+1;N.stuck=0;const np=navPath(P.x,P.y,...zoneTarget(N.z));if(np&&np.length){N.path=np;N.i=0;return}} navCancel();toast('ทางตัน ยกเลิกการเดินทาง') }}
  else N.stuck=0;
 }
 const _drawFieldNav=drawField;
@@ -2406,9 +2440,9 @@ function dexLoop(ts){
  requestAnimationFrame(dexLoop);
 }
 openDex=function(){
- const seenN=SP.filter((_,i)=>G.dex.includes(i)).length,capN=SP.filter((_,i)=>G.dex.includes(100+i)).length;
+ const seenN=SP.filter((_,i)=>G.dex.includes(i)).length,capN=SP.filter((_,i)=>G.dex.includes(1000+i)).length;
  const cards=SP.map((s,i)=>{
-  const seen=G.dex.includes(i),c=G.dex.includes(100+i),no=String(i+1).padStart(2,'0');
+  const seen=G.dex.includes(i),c=G.dex.includes(1000+i),no=String(i+1).padStart(2,'0');
   return `<div style="background:var(--pn);border:2px solid var(--bd);border-radius:14px;padding:6px;text-align:center">`+
    (seen
     ?`<canvas data-si="${i}" width="80" height="80" style="width:80px;height:80px;display:block;margin:0 auto"></canvas>`+
@@ -3206,5 +3240,151 @@ function endBattle(){
  $('msg').textContent='กลับสู่โลกพิกเซล'; showField(); saveNow(true);
  if(PENDING_DUEL){ const p=PENDING_DUEL; PENDING_DUEL=null; setTimeout(()=>NH.duel(p),600) }
 }
+
+
+// ===== กลไกสกิลและความสามารถใหม่ (ซ้อนทับของเดิมตอนโหลด) =====
+Object.assign(AB,{
+ sp_reflect:['สะท้อนดูด','โดนโจมตีแล้วสะท้อนคืน 40% ของดาเมจ'],
+ sp_insta:['ตัดจบ','โจมตีแล้วมีโอกาส 1% ทำให้ศัตรู HP เป็น 0 ทันที'],
+ sp_se:['ตัวอมตะ','อมตะ 2 เทิร์นแรก และต้านธาตุจิต 20%'],
+ sp_crit:['ประกายดาว','คริติคอล 10% คูณ 1.5 เท่า']
+});
+SP[idxOf('สปิงด้า')].ab='sp_reflect';
+SP[idxOf('ไซเอ้า')].ab='sp_insta';
+SP[idxOf('เซ')].ab='sp_se';
+SP[idxOf('แวนี่')].ab='sp_crit';
+SP[idxOf('แวนี่')].crit={p:.1,m:1.5};
+MVLIM['ฮีลเต็ม']={total:3};
+MVLIM['ฮีลครึ่ง']={total:1};
+MVLIM['ป้องกันตาย']={total:5};
+MVLIM['ท่าแปลกประหลาด']={total:3};
+SPM['ฮีลเต็ม']=1; SPM['ฮีลครึ่ง']=1; SPM['ป้องกันตาย']=1;
+
+// นับจำนวนครั้งที่ใช้สกิล และสะสมการสะท้อนของมิวนิ
+const _useMv=useMv;
+useMv=function(m,mv){
+ _useMv(m,mv);
+ const s=abS(m); s.use=s.use||{}; s.use[mv[0]]=(s.use[mv[0]]||0)+1;
+ if(mv[0]==='ท่าแปลกประหลาด') s.ref=(s.ref||0)+10;
+};
+const _blockedMv=blockedMv;
+blockedMv=function(m,mv){
+ const L=MVLIM[mv[0]];
+ if(L&&L.total&&((abS(m).use||{})[mv[0]]||0)>=L.total) return true;
+ return _blockedMv(m,mv);
+};
+
+// สกิลฮีล/ป้องกันตาย
+const _spMove=spMove;
+spMove=function(a,d,mv){
+ const s=abS(a);
+ if(mv[0]==='ฮีลเต็ม'){ a.hp=a.maxHp; return `💚 ${a.n} ฟื้นฟู HP เต็ม!` }
+ if(mv[0]==='ฮีลครึ่ง'){ a.hp=Math.min(a.maxHp,a.hp+Math.round(a.maxHp*.9)); return `💚 ${a.n} ฟื้นฟู 90%!` }
+ if(mv[0]==='ป้องกันตาย'){ s.shield=(s.shield||0)+1; return `🛡️ ${a.n} เตรียมป้องกันการตาย!` }
+ return _spMove(a,d,mv);
+};
+
+// ต้านธาตุจิต 20% (เซ)
+const _calc=calc;
+calc=function(a,d,m){
+ const r=_calc(a,d,m);
+ if(!r.miss&&abOf(d)==='sp_se'&&m[1]==='จิต') r.dmg=Math.max(1,Math.floor(r.dmg*.8));
+ return r;
+};
+
+// อมตะ 2 เทิร์นแรก (เซ) และการป้องกันตาย
+const _abPre=abPre;
+abPre=function(att,def,r){
+ _abPre(att,def,r);
+ if(abOf(def)==='sp_se'&&abS(def).t<=2&&r.dmg>0){ r.dmg=0; r.abm=(r.abm||'')+' · ✨ อมตะ' }
+ const s=abS(def);
+ if(s.shield>0&&r.dmg>=def.hp&&def.hp>0){ s.shield--; r.dmg=Math.max(0,def.hp-1); r.abm=(r.abm||'')+' · 🛡️ ป้องกันตาย! รอด HP 1' }
+};
+
+// สะท้อนดาเมจ: สปิงด้า 40% และมิวนิ 10% ต่อการใช้ท่า
+const _abHit=abHit;
+abHit=function(att,def,r){
+ _abHit(att,def,r);
+ r.abm=r.abm||'';
+ const s=abS(def);
+ if(s.ref>0&&att.hp>1&&r.dmg>0){ const t=Math.max(1,Math.floor(r.dmg*s.ref/100)); att.hp=Math.max(1,att.hp-t); r.abm+=' · 🔁 สะท้อน '+t }
+ if(abOf(def)==='sp_reflect'&&att.hp>1&&r.dmg>0){ const t=Math.max(1,Math.floor(r.dmg*.4)); att.hp=Math.max(1,att.hp-t); r.abm+=' · ✨ สะท้อนคืน '+t }
+ if(abOf(att)==='sp_insta'&&def.hp>0&&BR()<(att.mega?.05:.01)){ def.hp=0; r.abm+=' · ☠️ ตัดจบ!' }
+};
+
+// ตัวช่วยพิพิธภัณฑ์: ข้อความวิวัฒนาการ
+function evoTxt(s){
+ const tg=s.evo?(Array.isArray(s.evo[1])?s.evo[1]:[s.evo[1]]).map(t=>SP[t]&&SP[t].n).filter(Boolean):[];
+ return tg.length?'🧬 Lv.'+s.evo[0]+' → '+tg.join(' / '):'🧬 ไม่มีวิวัฒนาการ';
+}
+// รูปสัตว์ในพิพิธภัณฑ์ (แคชไว้)
+const _spCache={};
+function spDataURL(i){ if(!_spCache[i]) _spCache[i]=spriteCanvas(i,48,48).toDataURL(); return _spCache[i] }
+
+// (หน้าพิพิธภัณฑ์แบบแท็บใช้ฟังก์ชันเดิม)
+
+
+// ===== ไซเอ้า ร่างพิเศษ + สัตว์ใหม่โผล่ 0.9% ต่อวัน =====
+MEGA_OK.push(idxOf('ไซเอ้า'));
+const NEW8=['มาชาล่า','นารี','กิวกิ้ว','กิวยู','สปิงด้า','ไซเอ้า','เซ','แวนี่'];
+const _newDay=newDay;
+newDay=function(){
+ _newDay();
+ if(!P||!G.party) return;
+ const lead=G.party.find(p=>p.hp>0)||G.party[0], avg=lead?lead.lvl:5;
+ for(const nm of NEW8){
+  if(R()>=.009) continue;
+  const si=idxOf(nm); if(si<0) continue;
+  for(let k=0;k<80;k++){
+   const px=P.x+(R()*2-1)*400, py=P.y+(R()*2-1)*400;
+   if(px<MINX+8||py<8||px>WW-8||py>WH-8||hit(px,py)) continue;
+   WILD.push({si,lvl:Math.max(2,Math.min(100,avg)),x:px,y:py,vx:0,vy:0,t:0,st:mk(si,1)});
+   toast('🌟 มีสัตว์หายากปรากฏ: '+nm+'!');
+   break;
+  }
+ }
+};
+
+
+// ===== แก้บั๊กที่รายงาน =====
+function zoneTarget(z){
+ let best=null,bd=1e9;
+ for(let x=z.r[0];x<=z.r[0]+z.r[2];x+=NAV_STEP)for(let y=z.r[1];y<=z.r[1]+z.r[3];y+=NAV_STEP){
+  if(hit(x,y))continue; const d=Math.hypot(x-P.x,y-P.y); if(d<bd){bd=d;best=[x,y]}
+ }
+ return best||zoneCenter(z);
+}
+function syncDex(){ for(const p of [...G.party,...G.box]) markDex(p.si,true) }
+const _svDex=saveNow;
+saveNow=function(q){
+ try{ syncDex() }catch(e){}
+ _svDex(q);
+ try{
+  const k=JSON.parse(localStorage.getItem(KEY));
+  k.t5=T5.map(a=>!!a.done); k.adv=ADV.map(a=>!!a.done); k.dexv=2;
+  localStorage.setItem(KEY,JSON.stringify(k));
+ }catch(e){}
+};
+const _load=load;
+load=function(){
+ const ok=_load();
+ try{
+  const s=JSON.parse(localStorage.getItem(KEY));
+  if(s&&s.t5)s.t5.forEach((v,i)=>{if(T5[i])T5[i].done=v});
+  if(s&&s.adv)s.adv.forEach((v,i)=>{if(ADV[i])ADV[i].done=v});
+  if(s&&s.dexv!==2&&G.dex){
+    const fixed=[];
+    for(const v of G.dex){
+      if(v>=100&&v<1000){ fixed.push(1000+(v-100)); fixed.push(v-100) } else fixed.push(v);
+    }
+    G.dex=[...new Set(fixed)];
+  }
+ }catch(e){}
+ return ok;
+};
+const _openDex=openDex;
+openDex=function(){ try{syncDex()}catch(e){} return _openDex.apply(this,arguments) };
+const _evolve=evolveCheck;
+evolveCheck=function(p){ _evolve(p); markDex(p.si,true) };
 
 </script></body></html>
