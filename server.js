@@ -126,7 +126,7 @@ function sanitize(m, ws) {
   switch (m.type) {
     case 'pos':
       Object.assign(o, { x: num(m.x), y: num(m.y), d: num(m.d), w: num(m.w) });
-      if (m.look && typeof m.look === 'object' && JSON.stringify(m.look).length < 400) o.look = m.look;
+      if (m.look && typeof m.look === 'object' && JSON.stringify(m.look).length < 1000) o.look = m.look;
       if (m.lead) o.lead = { si: num(m.lead.si), lvl: num(m.lead.lvl) };
       o.fol = Array.isArray(m.fol) ? m.fol.slice(0, 4).filter(f => f && Array.isArray(f.sh) && f.sh.length >= 3 && f.sh.length <= 4 && f.sh.every(v => typeof v === 'string' && v.length <= 20)).map(f => ({ sh: f.sh.slice(0) })) : [];
       break;
@@ -148,6 +148,7 @@ function sanitize(m, ws) {
 }
 
 function pending(ws) {                                 // ส่งเงินโอนที่ค้าง/เงินคืนให้ตอนล็อกอิน
+  if (esc.gifts && esc.gifts[ws.acct] && esc.gifts[ws.acct].length) { const g = esc.gifts[ws.acct]; delete esc.gifts[ws.acct]; persistEsc(); send(ws, { type: 'gift', items: g }); }
   for (const [eid, e] of Object.entries(esc.pays)) if (e.to === ws.acct) send(ws, { type: 'pay', id: e.fid, name: e.from, amount: e.amount, eid });
   const r = esc.refunds[ws.acct];
   if (r) { delete esc.refunds[ws.acct]; persistEsc(); send(ws, { type: 'payback', amount: r }); }
@@ -237,6 +238,16 @@ wss.on('connection', ws => {
       }
       persistEsc();
       if (m.type === 'payacc') send(ws, { type: 'payget', amount: e.amount }); else if (snd) send(snd, { type: 'payback', amount: e.amount });
+      return;
+    }
+    if (m.type === 'gift') {                            // ของขวัญจากแอดมิน
+      if (!ws.admin) return;
+      const to = typeof m.to === 'string' ? m.to.slice(0, 30) : '';
+      if (!to || !m.gift || typeof m.gift !== 'object' || JSON.stringify(m.gift).length > 60000) return;
+      esc.gifts = esc.gifts || {};
+      const on = [...wss.clients].find(c => c.acct === to && c.readyState === 1);
+      if (on) return send(on, { type: 'gift', items: [m.gift] });
+      (esc.gifts[to] = esc.gifts[to] || []).push(m.gift); persistEsc();
       return;
     }
     if (m.type === 'duel_leave') {                     // ออกจากศึก: แจ้งอีกฝ่ายทันที (ส่งต่อเท่านั้น ไม่ตรวจค่า)

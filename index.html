@@ -239,7 +239,7 @@ function hat(id,hy){
  if(id==9){box('#555',-6,hy-20,4,3);box('#555',2,hy-20,4,3);box('#8ecae6',-5,hy-19,2,1);box('#8ecae6',3,hy-19,2,1)}
  if(id==10){box('#ff9ec4',-7,hy-25,3,3);box('#ffd166',-2,hy-26,3,3);box('#ff9ec4',3,hy-25,3,3)}
 }
-function human(e,L){if(!L)return;
+function human(e,L){L=L||{bt:0,sk:1,sh:0,pa:0,ha:0,hat:0};
  x.save();x.translate(Math.round(e.x),Math.round(e.y));
  if(L.bt==2)x.scale(.85,.85);
  const f=e.w?Math.floor(T*7)%2:0,dx=e.d==2?-1:e.d==3?1:0,sk=SKINS[L.sk],sh=PAL.sh[L.sh],pa=PAL.pa[L.pa],ha=PAL.ha[L.ha],hy=L.bt==2?-1:0;
@@ -609,7 +609,7 @@ function wsConnect(){
  w.onopen=()=>{retry=0;NETOK=true;LBW=-1;hello()};
  w.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(_){return}
   if(!d||typeof d!=='object')return;
-  const sys=['lbs','bounce','payget','payback','kicked','duel_ack','fights','viewers','spec','spec_on','spec_off','spec_none','duel_gone'].includes(d.type);
+  const sys=['lbs','bounce','payget','payback','kicked','duel_ack','gift','fights','viewers','spec','spec_on','spec_off','spec_none','duel_gone'].includes(d.type);
   if(!sys&&(d.id===PID||!IDRE.test(d.id||'')))return;
   if(typeof d.name==='string')d.name=cleanS(d.name);
   if(typeof d.to==='string'&&!IDRE.test(d.to))return;
@@ -1198,6 +1198,7 @@ function applyAdm(c,a){
   case 'sake':if(G.box.length<BOX_MAX)G.box.push(mk(a.si,a.lvl||5));break;
   case 'exp':{const t=all().find(p=>p.si===a.si);if(t){t.exp+=a.n;while(t.exp>=needExp(t.lvl)&&t.lvl<100){t.exp-=needExp(t.lvl);t.lvl++;sfx('levelup');statsOf(t);t.hp=t.maxHp;evolveCheck(t)}}break}
   case 'heal':G.party.forEach(p=>p.hp=p.maxHp);break;
+  case 'candy':G.candy=(G.candy|0)+a.n;saveNow(true);break;
   case 'give':G.bag[a.item]=(G.bag[a.item]||0)+a.n;break;
   case 'stone':G.bag.stone=(G.bag.stone||0)+a.n;break;
    case 'mega':{const t=all().find(p=>p.si===a.si&&!p.mega);if(t){t.mega=true;statsOf(t);t.hp=t.maxHp;t.n=SP[t.si].n+' ★'}break}
@@ -1234,6 +1235,12 @@ function chatLine(t){
   case 'EXP':{const si=need(1);if(si>=0)run('exp',{n:+a[0],si,name:a[2]});break}
   case 'HEAL':run('heal',{name:a[0]});break;
   case 'GIVE':run('give',{item:CAPS[a[1]]||'basic',n:+a[2],name:a[0]});break;
+   case 'CANDY':run('candy',{n:+a[0],name:a[1]});break;
+   case 'SENDCOIN':sendGift(a[0],{coins:+a[1]});break;
+   case 'SENDITEM':sendGift(a[0],{item:CAPS[a[1]]||'basic',n:+a[2]});break;
+   case 'SENDSTONE':sendGift(a[0],{stone:+a[1]});break;
+   case 'SENDCANDY':sendGift(a[0],{candy:+a[1]});break;
+   case 'SENDMON':sendMon(a[0],a[1],+(a[2]||1),a[3]);break;
   case 'STONE':run('stone',{name:a[0],n:+a[1]});break;
    case 'MEGA':{const si=need(0);if(si>=0)run('mega',{si,name:a[1]});break}
   case 'LV':{const si=need(0);if(si>=0)run('lv',{si,name:a[1],lvl:+a[2]});break}
@@ -3386,5 +3393,45 @@ const _openDex=openDex;
 openDex=function(){ try{syncDex()}catch(e){} return _openDex.apply(this,arguments) };
 const _evolve=evolveCheck;
 evolveCheck=function(p){ _evolve(p); markDex(p.si,true) };
+
+
+// ===== ของขวัญจากแอดมิน (ส่งถึงคนออฟไลน์ได้ รับตอนเข้าเกม) =====
+function sendGift(to,g){
+ if(!to)return sysLog('ระบุชื่อผู้รับ');
+ netSend({type:'gift',to,gift:g});
+ sysLog('ส่งของขวัญให้ '+to+' แล้ว (ถ้าออฟไลน์จะรับตอนเข้าเกม)');
+}
+function sendMon(to,species,n,form){
+ if(!to)return sysLog('ระบุชื่อผู้รับ');
+ const si=findSp(species); if(si<0)return sysLog('ไม่พบสัตว์ '+species);
+ let k=0;
+ const pick=pr=>{
+  let idx=G.box.findIndex(p=>p.si===si&&pr(p));
+  if(idx>=0)return G.box.splice(idx,1)[0];
+  idx=G.party.findIndex(p=>p.si===si&&pr(p));
+  if(idx>=0&&G.party.length>1)return G.party.splice(idx,1)[0];
+  return null;
+ };
+ for(let i=0;i<n;i++){
+  const m=pick(p=>form==='ร่างพิเศษ'?!!p.mega:!p.mega)||pick(()=>true);
+  if(!m)break;
+  netSend({type:'gift',to,gift:{mon:snap(m)}}); k++;
+ }
+ saveNow(true);
+ sysLog(k?'ส่งสัตว์ '+species+' '+k+' ตัวให้ '+to+' แล้ว':'ไม่มีสัตว์ '+species+' ให้ส่ง');
+}
+NH.gift=m=>{
+ if(!m||!Array.isArray(m.items))return;
+ for(const g of m.items){
+  if(!g)continue;
+  if(g.coins)G.coins+=g.coins|0;
+  if(g.item&&g.n)G.bag[g.item]=(G.bag[g.item]||0)+(g.n|0);
+  if(g.stone)G.bag.stone=(G.bag.stone||0)+(g.stone|0);
+  if(g.candy)G.candy=(G.candy|0)+(g.candy|0);
+  if(g.mon&&g.mon.si!=null)G.box.push(g.mon);
+ }
+ saveNow(true);
+ toast('🎁 ได้รับของขวัญจากแอดมิน!');
+};
 
 </script></body></html>
